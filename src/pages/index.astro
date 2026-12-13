@@ -322,14 +322,21 @@ const navLinks = [
     const menuBtn = document.querySelector<HTMLButtonElement>('.menu-btn')!;
     const sheetLinks = [...document.querySelectorAll<HTMLAnchorElement>('#sheet a')];
     sheetLinks.forEach((a, i) => { a.style.transitionDelay = `${Math.min(i * 60, 400)}ms`; });
+    // While the sheet covers the page, the content behind it can't take focus.
+    const behind = document.querySelectorAll<HTMLElement>('main, footer');
     const setMenu = (open: boolean) => {
       document.body.classList.toggle('menu-open', open);
+      behind.forEach((el) => { el.inert = open; });
       menuBtn.setAttribute('aria-expanded', String(open));
       menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     };
     menuBtn.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
     sheetLinks.forEach((a) => a.addEventListener('click', () => setMenu(false)));
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !document.body.classList.contains('menu-open')) return;
+      setMenu(false);
+      menuBtn.focus();
+    });
     // The menu exists only below 760px (global.css); close it when the viewport grows past that.
     window.matchMedia('(max-width: 760px)').addEventListener('change', (e) => { if (!e.matches) setMenu(false); });
 
