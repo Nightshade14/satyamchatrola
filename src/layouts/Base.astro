@@ -11,8 +11,10 @@ interface Props {
   title: string;
   description: string;
   path?: string;
+  /** For pages with no URL of their own (404): ask crawlers not to index, and claim no canonical URL. */
+  noindex?: boolean;
 }
-const { title, description, path = '' } = Astro.props;
+const { title, description, path = '', noindex = false } = Astro.props;
 const site = Astro.site?.href ?? 'https://nightshade14.github.io/';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const canonical = new URL(`${base}/${path}`, site).href;
@@ -37,11 +39,11 @@ const ogImage = new URL(`${base}/images/satyam-social-card.jpg`, site).href;
     <meta name="author" content="Satyam Chatrola" />
     <meta name="theme-color" content="#F3EEE3" />
     <meta name="color-scheme" content="light" />
-    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
 
     <!-- Open Graph / social -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content={canonical} />
+    {!noindex && <meta property="og:url" content={canonical} />}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImage} />

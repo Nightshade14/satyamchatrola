@@ -70,3 +70,10 @@ test('pages have no placeholder text, empty links, or third party scripts and st
 test('the 404 page links back to the portfolio', () => {
   assert.match(notFound, /<a\b[^>]*href="\/satyamchatrola\/"/);
 });
+
+test('the 404 page asks not to be indexed and claims no URL of its own', () => {
+  assert.match(notFound, /<meta name="robots" content="noindex">/);
+  assert.doesNotMatch(notFound, /rel="canonical"/);
+  assert.doesNotMatch(notFound, /property="og:url"/);
+  assert.doesNotMatch(html, /name="robots"/);
+});
