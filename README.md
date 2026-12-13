@@ -27,7 +27,7 @@ npm run preview    # inspect dist/ in a browser
 npm audit --audit-level=high
 ```
 
-`.githooks/pre-commit` runs the type check, the build and tests, and the audit before every commit, and cancels the commit if one fails. Enable it once per clone with `git config core.hooksPath .githooks`. The audit needs internet; skip the hook once with `git commit --no-verify`. TypeScript stays on 6 because `@astrojs/check` does not support TypeScript 7 yet.
+`.githooks/pre-commit` runs the type check, the build and tests, and the audit before every commit, and cancels the commit if one fails. Enable it once per clone with `git config core.hooksPath .githooks`. The audit needs internet; skip the hook once with `git commit --no-verify`. TypeScript stays on 6 because `@astrojs/check` does not support TypeScript 7 yet. `package.json` overrides `css-what` to `^8.1.0`, the first release with the fixes for three moderate advisories. Astro's `svgo` still asks for 7.x. The override only changes the module format, from CommonJS and ESM to ESM only, so the `svgo` selector plugins keep working. Remove it once `svgo` depends on `css-what` 8.1 or later.
 
 `npm run build` generates `dist/`. `npm test` alone expects an existing production build.
 
