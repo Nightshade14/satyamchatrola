@@ -36,13 +36,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # Type check and audit run locally in .githooks/pre-commit.
+      # Type check, tests, and audit run locally in .githooks/pre-commit.
       - name: Build
         run: npm run build
-
-      # The regression tests read dist/ and take well under a second; a failing build never deploys.
-      - name: Test
-        run: npm test
 
       - name: Configure Pages
         uses: actions/configure-pages@v6

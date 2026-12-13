@@ -45,7 +45,7 @@ Design tokens (colors, spacing, easing) and named text styles are in `src/styles
 
 ## Deployment
 
-CI is kept minimal: pull requests run no workflow. Pushing to `main` runs `.github/workflows/deploy.yml`, which installs from the lockfile, builds, and publishes the static artifact. The workflow runs the regression tests after the build and stops before deploy if one fails. The type check and dependency audit run only in the local pre-commit hook, so a commit made with `--no-verify` or from a clone without the hook reaches deploy without them. Build and deployment jobs each have a ten-minute timeout.
+CI is kept minimal: pull requests run no workflow. Pushing to `main` runs `.github/workflows/deploy.yml`, which installs from the lockfile, builds, and publishes the static artifact. The type check, tests, and dependency audit run only in the local pre-commit hook, so a commit made with `--no-verify` or from a clone without the hook reaches deploy unchecked. Build and deployment jobs each have a ten-minute timeout.
 
 In **Settings → Pages**, set **Source** to **GitHub Actions**. The current project site uses `site: 'https://nightshade14.github.io'` and `base: '/satyamchatrola'` in `astro.config.mjs`.
 
