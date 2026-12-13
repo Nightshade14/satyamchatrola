@@ -31,7 +31,7 @@ html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-t
 body { background: var(--paper); color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 /* paper grain: an SVG noise image, not a gradient */
 body::before {
-  content: ""; position: fixed; inset: 0; z-index: 90; pointer-events: none; opacity: 0.4; mix-blend-mode: multiply;
+  content: ""; position: fixed; inset: 0; z-index: 90; pointer-events: none; opacity: 0.4;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .22 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 a { color: inherit; text-decoration: none; }
@@ -79,6 +79,8 @@ h1, h2, h3 { text-wrap: balance; }
 .btn:active { transform: scale(0.98); }
 .btn-primary { background: var(--blue); color: var(--paper); border-color: var(--blue); padding: var(--s-100) var(--s-300); }
 .btn-primary:hover { background: var(--blue-hi); }
+/* At 320px the hero button needs 266px but its panel leaves 255px; narrower padding fits it. */
+@media (max-width: 360px) { .btn-primary { padding-inline: var(--s-200); } }
 .btn .icon { font-size: 20px; }
 .btn-sm .icon { font-size: 16px; }
 .text-link { display: inline-flex; align-items: center; gap: var(--s-50); color: var(--ink-dim); transition: color 300ms var(--ease); }
@@ -144,7 +146,7 @@ h1, h2, h3 { text-wrap: balance; }
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='48'%3E%3Ccircle cx='7' cy='5' r='1.6' fill='%231F3E94' fill-opacity='.35'/%3E%3Ccircle cx='7' cy='43' r='1.6' fill='%231F3E94' fill-opacity='.35'/%3E%3C/svg%3E");
   background-repeat: repeat-x;
 }
-.tape-track { display: flex; gap: var(--s-75); align-items: center; height: 100%; padding-left: var(--s-75); will-change: transform; }
+.tape-track { display: flex; gap: var(--s-75); align-items: center; height: 100%; padding-left: var(--s-75); }
 .tok { flex: none; font-family: var(--mono); padding: var(--s-25) var(--s-75); border: 1px solid var(--line-strong); border-radius: 2px; background: var(--paper-hi); color: var(--ink-dim); white-space: pre; }
 .tok.hot { color: var(--paper); background: var(--blue); border-color: var(--blue); }
 @media (max-width: 1100px) {
@@ -272,7 +274,10 @@ a.proj:hover .go { transform: translate(2px, -2px); color: var(--blue); }
 /* footer */
 footer { margin-top: var(--s-900); }
 .foot-trace { position: relative; color: var(--blue); }
-.foot-art { display: block; width: 100%; height: 200px; }
+.foot-art { position: relative; display: block; width: 100%; height: 200px; }
+/* Same look as the #h45 and #dots patterns, drawn in CSS so the drawing's stretch can't distort them. */
+.foot-hatch { position: absolute; inset: 0; opacity: 0.21; background: repeating-linear-gradient(135deg, #1F3E94 0 0.9px, transparent 0.9px 5px); -webkit-mask: var(--area) 0 0 / 100% 100% no-repeat; mask: var(--area) 0 0 / 100% 100% no-repeat; }
+.foot-dots { position: absolute; left: 0; right: 0; bottom: 0; height: 9%; opacity: 0.24; background: radial-gradient(circle, #1F3E94 0.7px, transparent 1.1px) 0 0 / 6px 6px; }
 /* Labels sit above the target line and between the baseline and the dot strip. */
 .foot-label { position: absolute; font: 11px/1 var(--mono); letter-spacing: 0.02em; }
 .foot-label.target { right: 10px; top: calc(50% - 20px); }
@@ -324,6 +329,8 @@ footer { margin-top: var(--s-900); }
 /* Clip rects with .wipe draw a line left to right once (care-companion drift, footer trace). */
 .motion .wipe { transform-box: fill-box; transform-origin: left center; transform: scaleX(0); }
 .motion.played .wipe { transform: none; transition: transform var(--wipe, 1800ms) var(--ease); }
+.motion .foot-hatch { clip-path: inset(0 100% 0 0); } /* wipes in with the footer trace's clip rect */
+.motion.played .foot-hatch { clip-path: inset(0); transition: clip-path 2400ms var(--ease); }
 
 /* care-companion: after the drift line draws, the alert dot sends out a ring. */
 .pulse { opacity: 0; }
@@ -332,7 +339,19 @@ footer { margin-top: var(--s-900); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  /* Scripts skip motion when reduced motion is on at load; these cover turning it on later. */
+  [data-reveal].reveal-pending { opacity: 1; transform: none; transition: none; }
+  .motion * { animation: none !important; }
+  .motion .wipe, .motion.played .wipe { transform: none; transition: none; }
+  .motion .foot-hatch, .motion.played .foot-hatch { clip-path: none; transition: none; }
   .tagline .w { color: var(--ink); transition: none; }
   .tagline .w.accent { color: var(--blue); }
   .sheet a { transform: none; }
+}
+
+/* Print the finished page: blocks not yet revealed and lines not yet drawn would print blank. */
+@media print {
+  [data-reveal].reveal-pending { opacity: 1; transform: none; transition: none; }
+  .motion .wipe { transform: none; }
+  .motion .foot-hatch { clip-path: none; }
 }

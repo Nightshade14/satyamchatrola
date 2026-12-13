@@ -316,31 +316,39 @@ const navLinks = [
   </footer>
 
   <script>
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const reduced = reducedQuery.matches;
 
     // Mobile menu: links stagger 60ms each, total capped at 400ms.
     const menuBtn = document.querySelector<HTMLButtonElement>('.menu-btn')!;
     const sheetLinks = [...document.querySelectorAll<HTMLAnchorElement>('#sheet a')];
     sheetLinks.forEach((a, i) => { a.style.transitionDelay = `${Math.min(i * 60, 400)}ms`; });
+    // While the sheet covers the page, the content behind it can't take focus.
+    const behind = document.querySelectorAll<HTMLElement>('main, footer');
     const setMenu = (open: boolean) => {
       document.body.classList.toggle('menu-open', open);
+      behind.forEach((el) => { el.inert = open; });
       menuBtn.setAttribute('aria-expanded', String(open));
       menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     };
     menuBtn.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
     sheetLinks.forEach((a) => a.addEventListener('click', () => setMenu(false)));
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !document.body.classList.contains('menu-open')) return;
+      setMenu(false);
+      menuBtn.focus();
+    });
+    // The menu exists only below 760px (global.css); close it when the viewport grows past that.
+    window.matchMedia('(max-width: 760px)').addEventListener('change', (e) => { if (!e.matches) setMenu(false); });
 
-    // Mark the section in view as current in the nav.
+    // Mark the section in view as current in the nav. Every block of main is watched,
+    // so the mark clears in the hero and in blocks that have no nav link.
     const navLinks = [...document.querySelectorAll<HTMLAnchorElement>('.nav-links a[href^="#"]')];
     const sectionObserver = new IntersectionObserver((entries) => entries.forEach((e) => {
       if (!e.isIntersecting) return;
       navLinks.forEach((a) => a.setAttribute('aria-current', String(a.hash === `#${e.target.id}`)));
     }), { rootMargin: '-45% 0px -50% 0px' });
-    navLinks.forEach((a) => {
-      const section = document.getElementById(a.hash.slice(1));
-      if (section) sectionObserver.observe(section);
-    });
+    document.querySelectorAll('main > *').forEach((block) => sectionObserver.observe(block));
 
     // Tagline: words go from muted ink to full ink one at a time (rAF throttled scroll).
     const tagline = document.getElementById('tagline')!;
@@ -360,8 +368,13 @@ const navLinks = [
         const lit = Math.round(p * words.length);
         words.forEach((w, i) => w.classList.toggle('on', i < lit));
       };
-      window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-      update();
+      // Track scroll only while the tagline is on screen. Off screen every word is fully lit or
+      // fully muted, and the observer runs update once more as the tagline leaves to settle that.
+      let near = false;
+      new IntersectionObserver(([e]) => { near = e.isIntersecting; update(); }).observe(tagline);
+      const schedule = () => { if (near && !ticking) { ticking = true; requestAnimationFrame(update); } };
+      window.addEventListener('scroll', schedule, { passive: true });
+      window.addEventListener('resize', schedule);
     }
 
     // Ticker tape: advance one token at a time on the base curve; idle while off screen.
@@ -378,7 +391,8 @@ const navLinks = [
       };
       const step = () => {
         const first = track.firstElementChild;
-        if (!visible || document.hidden || busy || !(first instanceof HTMLElement)) return;
+        // reducedQuery is read live, so turning on reduced motion after load stops the tape.
+        if (reducedQuery.matches || !visible || document.hidden || busy || !(first instanceof HTMLElement)) return;
         busy = true;
         const shift = first.getBoundingClientRect().width + 8;
         track.style.transition = 'transform 500ms cubic-bezier(0.22, 1, 0.36, 1)';

@@ -7,7 +7,7 @@ Live: **https://nightshade14.github.io/satyamchatrola/**
 ## Stack and rendering
 
 - Astro static HTML on GitHub Pages: one scrolling page in a light "blue engraving" style, plus a branded `404.html`.
-- Self hosted Latin variable fonts: Geist and Geist Mono. Icons are Phosphor SVGs inlined at build time by `src/components/Icon.astro`. Nothing loads from a CDN.
+- Self hosted Latin variable fonts: Geist and Geist Mono, preloaded from the page head so they download with the HTML. Icons are Phosphor SVGs inlined at build time by `src/components/Icon.astro`. Nothing loads from a CDN.
 - All illustrations are inline SVG engravings in `src/components/art/`. Their hatch patterns and the star symbol are defined once in `Defs.astro`.
 - All text, statistics, and links are in the static HTML. Scripts only add scroll reveals, the mobile menu, the current section in the nav, the tagline word reveal, the hero ticker tape, and motion in the drawings.
 - Drawings with motion carry `data-motion`. Their looping motion runs only while on screen; one-shot motion plays the first time a drawing shows. Each drawing is complete and still until the script runs.
@@ -27,7 +27,7 @@ npm run preview    # inspect dist/ in a browser
 npm audit --audit-level=high
 ```
 
-`.githooks/pre-commit` runs the type check, the build and tests, and the audit before every commit, and cancels the commit if one fails. Enable it once per clone with `git config core.hooksPath .githooks`. The audit needs internet; skip the hook once with `git commit --no-verify`. TypeScript stays on 6 because `@astrojs/check` does not support TypeScript 7 yet.
+`.githooks/pre-commit` runs the type check, the build and tests, and the audit before every commit, and cancels the commit if one fails. Enable it once per clone with `git config core.hooksPath .githooks`. The audit needs internet; skip the hook once with `git commit --no-verify`. TypeScript stays on 6 because `@astrojs/check` does not support TypeScript 7 yet. `package.json` overrides `css-what` to `^8.1.0`, the first release with the fixes for three moderate advisories. Astro's `svgo` still asks for 7.x. The override only changes the module format, from CommonJS and ESM to ESM only, so the `svgo` selector plugins keep working. Remove it once `svgo` depends on `css-what` 8.1 or later.
 
 `npm run build` generates `dist/`. `npm test` alone expects an existing production build.
 
