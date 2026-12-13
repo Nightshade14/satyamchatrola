@@ -337,6 +337,11 @@ footer { margin-top: var(--s-900); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  /* Scripts skip motion when reduced motion is on at load; these cover turning it on later. */
+  [data-reveal].reveal-pending { opacity: 1; transform: none; transition: none; }
+  .motion * { animation: none !important; }
+  .motion .wipe { transform: none; transition: none; }
+  .motion .foot-hatch { clip-path: none; transition: none; }
   .tagline .w { color: var(--ink); transition: none; }
   .tagline .w.accent { color: var(--blue); }
   .sheet a { transform: none; }

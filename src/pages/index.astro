@@ -316,7 +316,8 @@ const navLinks = [
   </footer>
 
   <script>
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const reduced = reducedQuery.matches;
 
     // Mobile menu: links stagger 60ms each, total capped at 400ms.
     const menuBtn = document.querySelector<HTMLButtonElement>('.menu-btn')!;
@@ -390,7 +391,8 @@ const navLinks = [
       };
       const step = () => {
         const first = track.firstElementChild;
-        if (!visible || document.hidden || busy || !(first instanceof HTMLElement)) return;
+        // reducedQuery is read live, so turning on reduced motion after load stops the tape.
+        if (reducedQuery.matches || !visible || document.hidden || busy || !(first instanceof HTMLElement)) return;
         busy = true;
         const shift = first.getBoundingClientRect().width + 8;
         track.style.transition = 'transform 500ms cubic-bezier(0.22, 1, 0.36, 1)';
