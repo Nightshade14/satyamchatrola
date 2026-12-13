@@ -79,6 +79,8 @@ h1, h2, h3 { text-wrap: balance; }
 .btn:active { transform: scale(0.98); }
 .btn-primary { background: var(--blue); color: var(--paper); border-color: var(--blue); padding: var(--s-100) var(--s-300); }
 .btn-primary:hover { background: var(--blue-hi); }
+/* At 320px the hero button needs 266px but its panel leaves 255px; narrower padding fits it. */
+@media (max-width: 360px) { .btn-primary { padding-inline: var(--s-200); } }
 .btn .icon { font-size: 20px; }
 .btn-sm .icon { font-size: 16px; }
 .text-link { display: inline-flex; align-items: center; gap: var(--s-50); color: var(--ink-dim); transition: color 300ms var(--ease); }
