@@ -144,7 +144,7 @@ h1, h2, h3 { text-wrap: balance; }
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='48'%3E%3Ccircle cx='7' cy='5' r='1.6' fill='%231F3E94' fill-opacity='.35'/%3E%3Ccircle cx='7' cy='43' r='1.6' fill='%231F3E94' fill-opacity='.35'/%3E%3C/svg%3E");
   background-repeat: repeat-x;
 }
-.tape-track { display: flex; gap: var(--s-75); align-items: center; height: 100%; padding-left: var(--s-75); will-change: transform; }
+.tape-track { display: flex; gap: var(--s-75); align-items: center; height: 100%; padding-left: var(--s-75); }
 .tok { flex: none; font-family: var(--mono); padding: var(--s-25) var(--s-75); border: 1px solid var(--line-strong); border-radius: 2px; background: var(--paper-hi); color: var(--ink-dim); white-space: pre; }
 .tok.hot { color: var(--paper); background: var(--blue); border-color: var(--blue); }
 @media (max-width: 1100px) {
