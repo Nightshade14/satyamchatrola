@@ -2,6 +2,10 @@
 import '../styles/fonts.css';
 import '../styles/global.css';
 import Defs from '../components/art/Defs.astro';
+// The same files fonts.css declares. Preloading them starts the download with the HTML
+// instead of after the stylesheet, so the hero text doesn't swap fonts late.
+import geistUrl from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
+import geistMonoUrl from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url';
 
 interface Props {
   title: string;
@@ -20,6 +24,8 @@ const ogImage = new URL(`${base}/images/satyam-social-card.jpg`, site).href;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preload" href={geistUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={geistMonoUrl} as="font" type="font/woff2" crossorigin />
     <link
       rel="icon"
       type="image/svg+xml"

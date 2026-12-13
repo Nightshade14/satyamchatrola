@@ -45,6 +45,19 @@ test('local links, scripts and styles resolve inside the published artifact', as
   }
 });
 
+test('every font the stylesheet uses is preloaded so it downloads early and once', async () => {
+  const sheet = attr(tags.find(tag => attr(tag, 'rel') === 'stylesheet') ?? '', 'href');
+  const css = await read(sheet.slice('/satyamchatrola/'.length));
+  const used = [...css.matchAll(/url\(([^)]+\.woff2)\)/g)].map(([, url]) => url.replace(/["']/g, '')).sort();
+  const preloads = tags.filter(tag => attr(tag, 'rel') === 'preload' && attr(tag, 'as') === 'font');
+  assert.ok(used.length > 0, 'stylesheet declares no fonts');
+  assert.deepEqual(preloads.map(tag => attr(tag, 'href')).sort(), used);
+  for (const tag of preloads) {
+    assert.equal(attr(tag, 'type'), 'font/woff2', tag);
+    assert.match(tag, /\bcrossorigin\b/, `font preload without crossorigin downloads twice: ${tag}`);
+  }
+});
+
 test('pages have no placeholder text, empty links, or third party scripts and styles', () => {
   for (const page of [html, notFound]) {
     assert.ok(!page.includes('{{'), 'unfilled placeholder');
