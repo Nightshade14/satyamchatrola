@@ -341,3 +341,10 @@ footer { margin-top: var(--s-900); }
   .tagline .w.accent { color: var(--blue); }
   .sheet a { transform: none; }
 }
+
+/* Print the finished page: blocks not yet revealed and lines not yet drawn would print blank. */
+@media print {
+  [data-reveal].reveal-pending { opacity: 1; transform: none; transition: none; }
+  .motion .wipe { transform: none; }
+  .motion .foot-hatch { clip-path: none; }
+}
