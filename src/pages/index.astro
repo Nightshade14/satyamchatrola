@@ -367,8 +367,13 @@ const navLinks = [
         const lit = Math.round(p * words.length);
         words.forEach((w, i) => w.classList.toggle('on', i < lit));
       };
-      window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-      update();
+      // Track scroll only while the tagline is on screen. Off screen every word is fully lit or
+      // fully muted, and the observer runs update once more as the tagline leaves to settle that.
+      let near = false;
+      new IntersectionObserver(([e]) => { near = e.isIntersecting; update(); }).observe(tagline);
+      const schedule = () => { if (near && !ticking) { ticking = true; requestAnimationFrame(update); } };
+      window.addEventListener('scroll', schedule, { passive: true });
+      window.addEventListener('resize', schedule);
     }
 
     // Ticker tape: advance one token at a time on the base curve; idle while off screen.
