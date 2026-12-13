@@ -340,16 +340,14 @@ const navLinks = [
     // The menu exists only below 760px (global.css); close it when the viewport grows past that.
     window.matchMedia('(max-width: 760px)').addEventListener('change', (e) => { if (!e.matches) setMenu(false); });
 
-    // Mark the section in view as current in the nav.
+    // Mark the section in view as current in the nav. Every block of main is watched,
+    // so the mark clears in the hero and in blocks that have no nav link.
     const navLinks = [...document.querySelectorAll<HTMLAnchorElement>('.nav-links a[href^="#"]')];
     const sectionObserver = new IntersectionObserver((entries) => entries.forEach((e) => {
       if (!e.isIntersecting) return;
       navLinks.forEach((a) => a.setAttribute('aria-current', String(a.hash === `#${e.target.id}`)));
     }), { rootMargin: '-45% 0px -50% 0px' });
-    navLinks.forEach((a) => {
-      const section = document.getElementById(a.hash.slice(1));
-      if (section) sectionObserver.observe(section);
-    });
+    document.querySelectorAll('main > *').forEach((block) => sectionObserver.observe(block));
 
     // Tagline: words go from muted ink to full ink one at a time (rAF throttled scroll).
     const tagline = document.getElementById('tagline')!;
