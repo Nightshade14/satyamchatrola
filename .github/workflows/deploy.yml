@@ -5,11 +5,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
-# Allow the workflow to publish to Pages.
+# Each job gets only what it uses. The build job runs third party install scripts,
+# so it can read the Pages settings but gets no deploy rights or OIDC token.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # One deploy at a time; don't cancel an in-progress publish.
 concurrency:
@@ -20,6 +19,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: read # configure-pages reads the site (GET /repos/{owner}/{repo}/pages)
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -50,6 +52,9 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
