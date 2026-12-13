@@ -330,6 +330,8 @@ const navLinks = [
     menuBtn.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
     sheetLinks.forEach((a) => a.addEventListener('click', () => setMenu(false)));
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+    // The menu exists only below 760px (global.css); close it when the viewport grows past that.
+    window.matchMedia('(max-width: 760px)').addEventListener('change', (e) => { if (!e.matches) setMenu(false); });
 
     // Mark the section in view as current in the nav.
     const navLinks = [...document.querySelectorAll<HTMLAnchorElement>('.nav-links a[href^="#"]')];
