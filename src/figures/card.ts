@@ -22,7 +22,8 @@ export function drawCard(svg: SVGSVGElement) {
   const camera = HL.Cam(45, 0.5, 1.42);
   HL.fit(camera, [[0, 0, LIFT + 30], [LENGTH, WIDTH, 0], [0, WIDTH, 0], [LENGTH, 0, LIFT], [30, 158, -4], [84, 158, -4]], 200, 156);
   const project = HL.proj(camera), front = HL.facing(camera);
-  const root = HL.mk('g', { class: 'iso' }, svg);
+  const board = HL.mk('g', { class: 'iso' }, svg);
+  let root = board;
   const shape = ([x0, y0, x1, y1]: Box, z0: number, z1: number, radius: number, inset: number) => {
     const [ring, inner] = HL.rings(x0, y0, x1, y1, radius, inset);
     return HL.prism(project, front, ring, inner, z0, z1);
@@ -90,7 +91,10 @@ export function drawCard(svg: SVGSVGElement) {
   parts.sort((a, b) => a.at[0] + a.at[1] - b.at[0] - b.at[1]).forEach((part) => part.draw());
 
   // The cooler. Dashed lines show where it came from.
-  lines([[2, WIDTH - 2], [LENGTH - 2, WIDTH - 2], [LENGTH - 2, 2]].map(([x, y]) => [project(x, y, BOARD), project(x, y, LIFT)]), 'nf dash');
+  lines([[2, WIDTH - 2], [LENGTH - 2, WIDTH - 2], [LENGTH - 2, 2]].map(([x, y]) => [project(x, y, BOARD), project(x, y, LIFT)]), 'nf dash guide');
+  // Its own group, so the opening can lower it onto the board: --drop is how far, in drawing units.
+  const closed = project(0, 0, 0)[1] - project(0, 0, LIFT - 17)[1];
+  root = HL.mk('g', { class: 'cooler', style: `--drop:${HL.r2(closed)}px` }, board);
   block([54, 20, 98, 64], LIFT - 3, LIFT, 2, 0.8);
   block([4, 2, LENGTH - 4, WIDTH - 2], LIFT, LIFT + 12, 2, 1);
   lines([

@@ -1,0 +1,45 @@
+---
+// One hundred requests, sorted from fastest to slowest. Response times of a service usually have a long tail, so the
+// heights follow a log-normal spread: an example of the shape, not a measurement. The pointer reads off a percentile.
+const COUNT = 100, SPREAD = 0.82;
+/** Inverse of the normal distribution (Acklam's middle and tail formulas are overkill here; this is within 0.0005). */
+const normal = (p: number) => {
+  const t = Math.sqrt(-2 * Math.log(Math.min(p, 1 - p)));
+  const z = t - (2.515517 + 0.802853 * t + 0.010328 * t * t) / (1 + 1.432788 * t + 0.189269 * t * t + 0.001308 * t ** 3);
+  return p < 0.5 ? -z : z;
+};
+const times = Array.from({ length: COUNT }, (_, i) => Math.exp(SPREAD * normal((i + 0.5) / COUNT)));
+const slowest = times[COUNT - 1];
+---
+<div class="requests" role="img" aria-label="An example of 100 requests sorted by response time. Most are fast, and the last few take many times longer.">
+  <div class="req-lines" aria-hidden="true">
+    {times.map((t, i) => <i class={i === COUNT - 1 ? 'on' : ''} style={`--h:${((t / slowest) * 100).toFixed(2)}%`}></i>)}
+  </div>
+  <p class="req-note" aria-hidden="true"><b>The slowest of 100.</b> <span>It is the one people remember.</span></p>
+  <p class="req-key">100 example requests, fastest to slowest</p>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('.requests')!;
+  const field = root.querySelector<HTMLElement>('.req-lines')!;
+  const lines = [...field.children];
+  const [name, rest] = [root.querySelector('.req-note b')!, root.querySelector('.req-note span')!];
+  const first = [name.textContent, rest.textContent];
+  let on = lines.length - 1;
+  const pick = (i: number) => {
+    if (i === on) return;
+    lines[on].classList.remove('on');
+    lines[i].classList.add('on');
+    on = i;
+    const last = i === lines.length - 1;
+    name.textContent = last ? first[0] : `p${i + 1}.`;
+    rest.textContent = last ? first[1] : `${i + 1} of 100 requests finish by this time.`;
+  };
+  const read = (e: PointerEvent) => {
+    const box = field.getBoundingClientRect();
+    pick(Math.max(0, Math.min(lines.length - 1, Math.floor(((e.clientX - box.left) / box.width) * lines.length))));
+  };
+  field.addEventListener('pointermove', read);
+  field.addEventListener('pointerdown', read);
+  field.addEventListener('pointerleave', () => pick(lines.length - 1));
+</script>

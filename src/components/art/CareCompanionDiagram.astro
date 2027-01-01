@@ -2,9 +2,9 @@
 // care-companion: serving architecture (left) and drift monitor (right). Illustrative, no real data.
 // The drift monitor keeps its own coordinates and is moved beside the architecture with one translate.
 ---
-<svg viewBox="0 4 400 112" preserveAspectRatio="xMidYMid meet" data-motion>
-  <!-- Motion: the clip rect grows left to right to draw the drift line, in the drift monitor's coordinates. -->
-  <clipPath id="drift-wipe"><rect class="wipe" x="10" y="130" width="180" height="70" /></clipPath>
+<!-- Two drawings that meet edge to edge on a wide screen and stack on a phone. -->
+<div class="care" data-motion>
+<svg viewBox="0 4 204 112">
   <g font-size="8" fill="currentColor">
     <text x="46" y="22">requests</text>
     <text x="48" y="59">metrics</text>
@@ -31,9 +31,14 @@
   <rect x="14" y="78" width="52" height="12" fill="#F3EEE3" />
   <text x="40" y="87" text-anchor="middle" font-size="8" fill="currentColor">Prometheus</text>
   <path d="M40 98 L40 112 L200 112 L200 16 L212 16" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 2" />
+</svg>
+<svg viewBox="204 4 196 112">
+  <!-- Motion: the clip rect grows left to right to draw the drift line, in the drift monitor's coordinates. -->
+  <clipPath id="drift-wipe"><rect class="wipe" x="10" y="130" width="180" height="70" /></clipPath>
+  <path d="M204 16 L212 16" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 2" />
   <g transform="translate(204 -100)">
     <g font-size="8" fill="currentColor">
-      <text x="58" y="128">· drift</text>
+      <text x="58" y="128">drift</text>
       <text x="12" y="146">threshold</text>
       <text x="162" y="136">alert</text>
     </g>
@@ -51,3 +56,4 @@
     <rect x="10" y="196" width="180" height="8" fill="url(#cross)" />
   </g>
 </svg>
+</div>
