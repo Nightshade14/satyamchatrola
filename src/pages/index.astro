@@ -1,11 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon, { type IconName } from '../components/Icon.astro';
-import HeroGpu from '../components/art/HeroGpu.astro';
+import Figure from '../components/art/Figure.astro';
 import Ornament from '../components/art/Ornament.astro';
-import InferenceDiagram from '../components/art/InferenceDiagram.astro';
-import ReliabilityDiagram from '../components/art/ReliabilityDiagram.astro';
-import EvalsDiagram from '../components/art/EvalsDiagram.astro';
 import CareCompanionDiagram from '../components/art/CareCompanionDiagram.astro';
 import CtaGrid from '../components/art/CtaGrid.astro';
 import FooterTrace from '../components/art/FooterTrace.astro';
@@ -38,20 +35,20 @@ const stats: { pillar: Pillar; value: string; label: string }[] = [
 const pillars = [
   {
     name: 'Inference',
-    Diagram: InferenceDiagram,
+    figure: 'attention',
     body: 'Batching, KV cache reuse, quantization, and semantic caching, so the first token arrives sooner and every token after it costs less.',
   },
   {
     name: 'Reliability',
-    Diagram: ReliabilityDiagram,
+    figure: 'overload',
     body: 'Async load shedding, backpressure, and circuit breakers under heavy traffic, incident root cause work, and drift monitoring that catches a decaying model early.',
   },
   {
     name: 'Evals',
-    Diagram: EvalsDiagram,
+    figure: 'scorecard',
     body: 'I build the evals that decide which model ships: candidate models are tested against product criteria and performance, side by side, before one is chosen.',
   },
-];
+] as const;
 
 const skills = ['Python asyncio', 'vLLM', 'Docker', 'ArgoCD', 'FAISS'];
 
@@ -135,7 +132,6 @@ const navLinks = [
     <header class="hero shell" id="top">
       <div class="panel">
         <div class="panel-rule" aria-hidden="true"></div>
-        <div class="plate" aria-hidden="true"><HeroGpu /></div>
 
         <div class="hero-copy">
           <div class="who caption-1" data-reveal>
@@ -149,6 +145,8 @@ const navLinks = [
             <a class="text-link caption-1" href="#work">See selected work <Icon name="arrow-down" /></a>
           </div>
         </div>
+
+        <div class="plate"><Figure name="serving" /></div>
 
         <div class="tape" aria-hidden="true">
           <div class="tape-track" id="tape">{tape.map((t) => <span class="tok caption-4">{t}</span>)}</div>
@@ -177,9 +175,9 @@ const navLinks = [
           <h2 class="heading-3">Fast to answer,<br />hard to break, measured to be right</h2>
         </div>
         <div class="pillars">
-          {pillars.map(({ name, Diagram, body }, i) => (
+          {pillars.map(({ name, figure, body }, i) => (
             <article class="card pillar" data-reveal style={`--d:${i * 60}ms`}>
-              <div class="vig" aria-hidden="true"><Diagram /></div>
+              <div class="vig"><Figure name={figure} /></div>
               <h3 class="heading-5">{name}</h3>
               <p class="body-6 dim">{body}</p>
             </article>

@@ -8,9 +8,11 @@ Live: **https://nightshade14.github.io/satyamchatrola/**
 
 - Astro static HTML on GitHub Pages: one scrolling page in a light "blue engraving" style, plus a branded `404.html`.
 - Self hosted Latin variable fonts: Geist and Geist Mono, preloaded from the page head so they download with the HTML. Icons are Phosphor SVGs inlined at build time by `src/components/Icon.astro`. Nothing loads from a CDN.
-- All illustrations are inline SVG engravings in `src/components/art/`. Their hatch patterns and the star symbol are defined once in `Defs.astro`.
-- All text, statistics, and links are in the static HTML. Scripts only add scroll reveals, the mobile menu, the current section in the nav, the tagline word reveal, the hero ticker tape, and motion in the drawings.
-- Drawings with motion carry `data-motion`. Their looping motion runs only while on screen; one-shot motion plays the first time a drawing shows. Each drawing is complete and still until the script runs.
+- All illustrations are inline SVG engravings. The small ones are in `src/components/art/`, where `Defs.astro` defines the hatch patterns and the star symbol once.
+- The hero and the three specialty drawings explain a system step by step. Their code is in `src/figures/`, and `src/components/art/Figure.astro` shows them. The build draws the first step into the HTML with the same code that the browser runs (`still.ts`), so the two cannot differ. The script then adds the step buttons and the motion.
+- `src/lib/hairline.js` is the engine of [@lucasmarkes/hairline](https://github.com/lucasmarkes/hairline) 0.5.1 (MIT), copied because the npm package exports only finished figures. Do not edit it; `hairline.d.ts` types the parts in use.
+- All text, statistics, and links are in the static HTML. Scripts only add scroll reveals, the mobile menu, the current section in the nav, the tagline word reveal, the hero ticker tape, and the steps and motion in the drawings.
+- The drawings with CSS motion (care-companion and the footer) carry `data-motion`. Their looping motion runs only while on screen; one-shot motion plays the first time a drawing shows. Each drawing is complete and still until the script runs.
 - Reduced motion turns off reveals, the tagline animation, the ticker tape, and the drawing motion. The ticker tape also pauses off screen and in hidden tabs.
 - Canonical and social URLs and the sitemap include the GitHub Pages project path.
 
@@ -31,7 +33,7 @@ npm audit --audit-level=high
 
 `npm run build` generates `dist/`. `npm test` alone expects an existing production build.
 
-Tests check the generated HTML: the headline and statistics without JavaScript, canonical URLs, local links and anchors, no placeholder text or empty links, no third party scripts or stylesheets, and the 404 page.
+Tests run the queue and circuit breaker simulation behind the reliability drawing, and check the generated HTML: the headline, statistics, and drawings without JavaScript, canonical URLs, local links and anchors, no placeholder text or empty links, no third party scripts or stylesheets, and the 404 page.
 
 Before publishing UI changes, check narrow phones (320px and 390px), tablet and desktop widths, keyboard focus, the mobile menu, and section links. Confirm that the page stays readable with scripts off and with reduced motion. [The production readiness audit](docs/production-readiness.md) describes the earlier 3D design and is kept for history.
 
@@ -41,7 +43,7 @@ Copy and data live at the top of `src/pages/index.astro`: the `proof`, `stats`, 
 
 Design tokens (colors, spacing, easing) and named text styles are in `src/styles/global.css`; font declarations are in `src/styles/fonts.css`. PDFs live under `public/pdf/`. `public/images/satyam-avatar.jpg` is the 112px portrait shown beside the name in the hero.
 
-`public/images/satyam-social-card.jpg` is the link preview image (`og:image`). It is a 1200 × 627 card with the hero headline, the three focus areas, and the engraved GPU drawing, with no photo. Update it when the headline changes.
+`public/images/satyam-social-card.jpg` is the link preview image (`og:image`). It is a 1200 × 627 card with the hero headline, the three focus areas, and an earlier engraved GPU drawing, with no photo. Update it when the headline changes.
 
 ## Deployment
 

@@ -137,9 +137,7 @@ h1, h2, h3 { text-wrap: balance; }
 }
 .hero .sub { margin-top: var(--s-300); max-width: 540px; }
 .ctas { display: flex; align-items: center; gap: var(--s-300); margin-top: var(--s-500); flex-wrap: wrap; }
-.plate { position: absolute; right: 40px; bottom: 112px; width: min(40%, 480px); color: var(--blue); z-index: 0; }
-.plate svg { display: block; width: 100%; height: auto; overflow: visible; }
-.plate text { font-family: var(--mono); font-size: 13px; fill: currentColor; letter-spacing: 0.02em; }
+.plate { position: absolute; right: 40px; bottom: 128px; width: min(40%, 480px); z-index: 0; }
 .tape {
   position: absolute; left: -2px; right: -2px; bottom: 64px; height: 48px; z-index: 1; overflow: hidden;
   border: 1px solid var(--line-strong); background-color: var(--paper);
@@ -152,7 +150,7 @@ h1, h2, h3 { text-wrap: balance; }
 @media (max-width: 1100px) {
   .panel { display: flex; flex-direction: column; min-height: 0; padding-bottom: 0; }
   .hero-copy { order: 1; }
-  .plate { order: 2; position: relative; right: auto; bottom: auto; width: min(100%, 560px); align-self: flex-end; margin-top: var(--s-500); }
+  .plate { order: 2; position: relative; right: auto; bottom: auto; width: min(100%, 560px); align-self: flex-end; margin-block: var(--s-500) var(--s-300); }
   .tape { order: 3; position: relative; left: auto; right: auto; bottom: auto; margin-inline: calc(var(--s-700) * -1); flex: none; }
 }
 @media (max-width: 900px) { .hero h1 { font-size: 48px; line-height: 48px; } }
@@ -166,6 +164,40 @@ h1, h2, h3 { text-wrap: balance; }
   .panel-rule { inset: 8px; border-radius: 8px; }
   .tape { margin-inline: calc(var(--s-200) * -1); }
 }
+
+/* ---------- figures: the drawings with steps (src/figures) ---------- */
+/* Flat strokes: s strong, m medium, l light, h lit, b bold frame. "paper" and the text outline hide lines behind them. */
+.figure { --ground: var(--paper-hi); --navy: #0F2466; }
+.stage svg { display: block; width: 100%; height: auto; overflow: visible; }
+.stage :where(path, rect, circle) { fill: none; stroke: var(--blue); stroke-width: 0.9; stroke-linejoin: round; }
+.stage .s { stroke-width: 1.3; }
+.stage .l { stroke-width: 0.6; stroke: #8C9BC9; }
+.stage .h { stroke-width: 1.5; stroke: var(--navy); }
+.stage .b { stroke-width: 2.2; stroke: var(--navy); }
+.stage .dash { stroke-dasharray: 3 2.5; }
+.stage .paper { fill: var(--ground); }
+.stage .full { fill: var(--navy); }
+.stage .req { fill: var(--navy); stroke: var(--ground); stroke-width: 0.8; }
+.stage .req.no { fill: var(--ground); stroke: var(--navy); stroke-width: 1.2; }
+.stage text { font: 500 10.5px var(--mono); letter-spacing: -0.03em; fill: #2C4897; paint-order: stroke; stroke: var(--ground); stroke-width: 3; stroke-linejoin: round; }
+.stage text.on { fill: var(--navy); font-weight: 600; }
+.stage text.dim { fill: #5B70AE; }
+.stage text.off { fill: #A5B2D4; }
+/* The card in perspective: solids hide what is behind them. Class names are the engine's (src/lib/hairline.js). */
+.iso path { fill: var(--ground); stroke: #7489C2; stroke-width: 1; stroke-linecap: round; vector-effect: non-scaling-stroke; transition: stroke 260ms var(--ease); }
+.iso .nf { fill: none; }
+.iso .sil { stroke: #526AB2; }
+.iso .lo { stroke: #A5B2D4; }
+.iso .hi { stroke: var(--navy); }
+.iso .dash { stroke-dasharray: 1 3; }
+.steps { display: flex; gap: var(--s-50); margin-top: var(--s-100); visibility: hidden; } /* the steps need the script */
+.ready .steps { visibility: visible; }
+.steps button { flex: 1; min-height: 40px; padding: 0; border: 1px solid var(--line-strong); border-radius: 6px; background: none; color: var(--blue); font-family: inherit; white-space: nowrap; cursor: pointer; transition: background-color 300ms var(--ease); }
+@media (max-width: 360px) { .steps { gap: 2px; } .steps button { letter-spacing: -0.03em; } }
+.steps button:hover { background: var(--paper-lo); }
+.steps button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: var(--paper); }
+.step-text { margin-top: var(--s-100); min-height: 80px; } /* room for the longest text, so steps do not move the page */
+.plate .step-text { min-height: 60px; }
 
 /* ---------- ornament divider ---------- */
 .ornament { display: flex; justify-content: center; color: var(--blue); padding-block: var(--s-200); }
@@ -201,11 +233,10 @@ a.card:active { transform: scale(0.98); }
 /* pillar diagrams */
 .pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-200); }
 .pillar { display: flex; flex-direction: column; }
-.pillar .vig { border: 1px solid var(--line); background: var(--paper); color: var(--blue); }
-.pillar .vig svg { display: block; width: 100%; height: auto; }
-.pillar .vig text { font-family: var(--mono); font-size: 9px; fill: currentColor; }
+.pillar .vig { border: 1px solid var(--line); background: var(--paper); padding: var(--s-100) var(--s-75); }
+.pillar .figure { --ground: var(--paper); }
 .pillar h3 { margin-top: var(--s-300); }
-.pillar p { margin-top: var(--s-75); flex: 1; }
+.pillar > p { margin-top: var(--s-75); flex: 1; }
 @media (max-width: 900px) { .pillars { grid-template-columns: 1fr; } }
 
 /* tagline reveal */
@@ -296,35 +327,6 @@ footer { margin-top: var(--s-900); }
 /* ---------- drawing motion (only after the observer in Base.astro adds .motion) ---------- */
 /* Only transform and opacity animate. Loops pause while a drawing is off screen; .played starts one-shot motion once. */
 .motion:not(.playing) * { animation-play-state: paused !important; } /* beats each rule's animation shorthand */
-
-/* Hero GPU: the fans turn (convex blade edge first); tape falls one box per ticker step (900 ms). */
-.motion .fan { transform-box: fill-box; transform-origin: center; animation: spin 9s linear infinite; }
-.motion .fan.slow { animation-duration: 11s; }
-.motion .chute-tape { animation: fall 900ms var(--ease) infinite; }
-@keyframes spin { to { transform: rotate(-360deg); } }
-@keyframes fall { to { transform: translateY(50px); } }
-
-/* Inference: attention rows fill top to bottom, then the new k, v slot and the next token light up. 6 s loop. */
-.motion .cell { animation: fill 6s var(--ease) infinite backwards; animation-delay: calc(var(--i) * 350ms); }
-.motion .kv-new { animation: fill 6s var(--ease) 2100ms infinite backwards; }
-.motion .next-token { animation: blip 6s var(--ease) 2500ms infinite backwards; }
-@keyframes fill { 0% { opacity: 0; } 6%, 70% { opacity: 1; } 82%, 100% { opacity: 0; } }
-@keyframes blip { 0% { opacity: 0.25; } 6%, 70% { opacity: 1; } 82%, 100% { opacity: 0.25; } }
-
-/* Reliability: requests flow in, queue cells past the high-water line flash as shed, and the breaker closes then opens. */
-.req { opacity: 0; } /* the request dots show only while moving */
-.motion .req { animation: flow 1.4s linear infinite; animation-delay: calc(var(--i) * -470ms); }
-.motion .shed { animation: shed 1.4s var(--ease) infinite; animation-delay: calc(var(--i) * 140ms); }
-.motion .lever { transform-origin: 230px 105px; animation: lever 5s var(--ease) infinite; }
-@keyframes flow { 0% { transform: translateX(0); opacity: 0; } 15%, 85% { opacity: 1; } 100% { transform: translateX(34px); opacity: 0; } }
-@keyframes shed { 40% { opacity: 0.35; } }
-@keyframes lever { 0%, 45% { transform: rotate(43deg); } 55%, 100% { transform: rotate(0deg); } }
-
-/* Evals: the selection frame compares model a, then c, settles on b, and "ships" lights up. 7 s loop. */
-.motion .pick { animation: pick 7s var(--ease) infinite; }
-.motion .ship { animation: ship 7s var(--ease) infinite backwards; }
-@keyframes pick { 0%, 14% { transform: translateX(-72px); } 26%, 40% { transform: translateX(72px); } 52%, 100% { transform: none; } }
-@keyframes ship { 0%, 54% { opacity: 0; } 60%, 90% { opacity: 1; } 97%, 100% { opacity: 0; } }
 
 /* Clip rects with .wipe draw a line left to right once (care-companion drift, footer trace). */
 .motion .wipe { transform-box: fill-box; transform-origin: left center; transform: scaleX(0); }
