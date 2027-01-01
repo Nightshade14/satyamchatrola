@@ -59,9 +59,7 @@ import { still } from '../../figures/still';
 
   // The opening. The number is measured: milliseconds from the click to a page that is ready to use.
   const ready = Math.max(1, Math.round(performance.now()));
-  const time = document.querySelector<HTMLElement>('.ready-time')!;
-  for (const b of document.querySelectorAll('.ready-time b, .intro-line b')) b.textContent = `${ready.toLocaleString('en-US')} ms`;
-  if (ready < 1000) time.classList.remove('wait');
+  document.querySelector('.intro-line b')!.textContent = `${ready} ms`;
   const end = () => root.classList.remove('intro', 'open');
   if (root.classList.contains('intro')) {
     sessionStorage.setItem('opened', '1');
