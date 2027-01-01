@@ -1,0 +1,90 @@
+---
+// The army of agents: a drawing the visitor commands. The first scene is in the HTML; the script brings it to life.
+import { BOX, MEANS, mountArmy } from '../../figures/army-art';
+import { still } from '../../figures/still';
+
+const first = still({ box: [...BOX], means: MEANS, steps: [], start: 0, mount: (stage, svg) => { mountArmy(stage, svg, () => {}); return () => {}; } });
+---
+<section class="army" id="agents" data-tone="ink" data-army>
+  <div class="army-in">
+    <div class="army-copy">
+      <h2>An agent that falls gets up where it stopped</h2>
+      <p>One orchestrator commands supervisors. Each supervisor commands its own workers, and every finished step is saved. Click or tap a worker to strike it, then give the order.</p>
+    </div>
+    <div class="stage" role="img" aria-label={MEANS}>
+      <svg viewBox={BOX.join(' ')} aria-hidden="true"><Fragment set:html={first} /></svg>
+    </div>
+    <div class="army-orders">
+      <p class="army-say" aria-live="polite">Worker 7 crashed. Its 3 saved steps are safe. Only the step in progress is lost.</p>
+      <div class="army-acts">
+        <button type="button" class="arise">Arise</button>
+        <button type="button" class="strike">Strike a squad</button>
+      </div>
+      <p class="army-count"><span>Tasks finished: <b data-n="finished">0</b></span> <span>Steps repeated: <b data-n="repeated">1</b></span> <span>Saved steps lost: <b>0</b></span></p>
+      <p class="army-note">A simulation in your browser. In a real system the supervisor gives this order by itself.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { mountArmy } from '../../figures/army-art';
+  const root = document.querySelector<HTMLElement>('[data-army]')!;
+  const stage = root.querySelector<HTMLElement>('.stage')!;
+  const svg = stage.querySelector('svg')!;
+  const say = root.querySelector('.army-say')!;
+  const arise = root.querySelector<HTMLButtonElement>('.arise')!;
+  const strike = root.querySelector<HTMLButtonElement>('.strike')!;
+  const counts = { finished: root.querySelector('[data-n="finished"]')!, repeated: root.querySelector('[data-n="repeated"]')! };
+  svg.replaceChildren();
+  const drawing = mountArmy(stage, svg, (army) => {
+    if (say.textContent !== army.message) say.textContent = army.message;
+    counts.finished.textContent = String(army.finished);
+    counts.repeated.textContent = String(army.repeated);
+    // aria-disabled keeps the keyboard focus on the button after it is pressed.
+    arise.setAttribute('aria-disabled', String(army.fallen === 0));
+    strike.setAttribute('aria-disabled', String(army.workers.every((w) => w.phase !== 'work')));
+  });
+  arise.addEventListener('click', () => drawing.arise());
+  strike.addEventListener('click', () => drawing.strikeSquad());
+  root.classList.add('ready');
+</script>
+
+<style is:global>
+  main > .army { max-width: none; padding-inline: 0; overflow: clip; }
+  .army-in { max-width: var(--wide); margin-inline: auto; padding: calc(var(--bar) + clamp(24px, 5svh, 64px)) var(--pad) clamp(32px, 5svh, 64px); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); grid-template-rows: auto 1fr; gap: 32px 3vw; min-height: 100svh; }
+  .army-copy h2 { font: 400 var(--head-3)/1.08 var(--display); letter-spacing: -0.03em; text-wrap: balance; }
+  .army-copy p { margin-top: 24px; max-width: 27em; font-size: var(--text-3); color: var(--on-ink); }
+  .army .stage { grid-column: 2; grid-row: 1 / span 2; align-self: center; width: 100%; max-width: 98svh; justify-self: end; --ground: var(--blue); }
+  .army-orders { align-self: end; }
+  .army-say { min-height: 3.1em; max-width: 27em; font-size: var(--text-3); }
+  .army-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 16px; visibility: hidden; } .army.ready .army-acts { visibility: visible; }
+  .army-acts button { border: 1px solid var(--paper); border-radius: 999px; cursor: pointer; transition: background-color 220ms var(--ease), color 220ms var(--ease), border-color 220ms var(--ease), transform 160ms var(--ease); }
+  .army-acts button:active { transform: scale(0.98); }
+  .arise { min-height: 76px; padding: 10px 44px 0; background: var(--paper); color: var(--blue); font: 400 var(--head-2)/1 var(--display); letter-spacing: -0.03em; }
+  .arise:hover { background: var(--white); }
+  .strike { min-height: 52px; padding: 0 24px; background: none; color: var(--paper); font: 600 var(--text-2)/1 var(--font); } .strike:hover { background: var(--paper); color: var(--blue); }
+  .army-acts button[aria-disabled="true"] { background: none; color: var(--ink-line); border-color: var(--line-3); cursor: default; }
+  .army-count { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 24px; color: var(--on-ink); font-size: var(--text-1); font-variant-numeric: tabular-nums; } .army-count b { font-weight: 600; color: var(--white); }
+  .army-note { margin-top: 8px; max-width: 30em; color: var(--ink-line); font-size: var(--text-1); }
+
+  /* The drawing: cream lines on ink blue. A risen soldier is filled with a darker ink and its lines turn white. */
+  .army .stage :where(path, ellipse, circle) { fill: none; stroke: var(--line-2); stroke-width: 0.8; stroke-linejoin: round; stroke-linecap: round; }
+  .army .stage .wires path { stroke: var(--line-3); } .army .stage .wires .lost { stroke-dasharray: 2 3; } .army .stage .wires .live { stroke: var(--white); stroke-width: 1.4; }
+  .army .stage .plate path:first-child { fill: var(--blue); stroke: var(--line-2); } .army .stage .plate .crease { stroke: var(--line-3); stroke-width: 0.5; }
+  .army .stage .base path:first-child { stroke: var(--line-3); } .army .stage .rank path:first-child { stroke: var(--line-1); }
+  .army .stage .body { fill: var(--blue); stroke: var(--line-1); stroke-width: 0.9; } .army .stage .arm { fill: none; } .army .stage .pole { stroke: var(--line-1); }
+  .army .stage .shade { fill: url(#h45-light); stroke: none; } .army .stage .fold { stroke: var(--line-2); stroke-width: 0.6; } .army .stage .visor { stroke: var(--white); stroke-width: 1.3; } .army .stage .star { fill: var(--white); stroke: none; }
+  .army .stage .now { stroke: var(--white); stroke-width: 1.3; stroke-linecap: butt; }
+  .army .stage .pool { fill: #0B1B50; stroke: none; } .army .stage .rays { stroke: var(--white); stroke-width: 0.7; } .army .stage .work .rays { opacity: 0.5; } .army .stage .down .pool { stroke: var(--line-1); }
+  .army .stage .shadow .body { fill: #0B1B50; stroke: var(--white); } .army .stage .shadow .arm { fill: none; } .army .stage .shadow .shade { opacity: 0.35; } .army .stage .shadow .visor { stroke-width: 1.8; }
+  .army .stage .remains .body, .army .stage .remains .pole { stroke: var(--line-2); fill: #0B1B50; }
+  .army .stage .hit { fill: transparent; stroke: none; cursor: pointer; } .army .stage :is(.falling, .called, .rising, .failing, .arriving) .hit { cursor: default; }
+  @media (hover: hover) { .army .stage .worker:hover .base path:first-child { stroke: var(--white); stroke-width: 1.4; } }
+  .army .stage .order { fill: var(--white); stroke: none; } .army .stage .result { fill: var(--line-1); stroke: none; }
+  .army .stage text { font-size: 9px; fill: var(--line-1); stroke: var(--blue); } .army .stage .lead-line { stroke: var(--line-3); stroke-width: 0.6; }
+  @media (max-width: 999px) {
+    .army-in { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; min-height: 0; gap: 20px; }
+    .army .stage { grid-column: 1; grid-row: auto; max-width: 720px; justify-self: center; }
+  }
+  @media (max-width: 760px) { .army .stage { width: calc(100% + 2 * var(--pad) - 16px); margin-inline: calc(8px - var(--pad)); } .army .stage text { font-size: 12px; } .arise { min-height: 64px; padding-inline: 32px; } }
+</style>
