@@ -324,7 +324,21 @@ footer { margin-top: var(--s-900); }
 [data-reveal].reveal-pending { opacity: 0; transform: translateY(32px); transition: opacity 700ms var(--ease), transform 700ms var(--ease); transition-delay: var(--d, 0ms); }
 [data-reveal].reveal-pending.in { opacity: 1; transform: none; }
 
+/* ---------- scroll effects: the browser links them to the scroll position, without scripts ---------- */
 html.lenis { scroll-behavior: auto; } /* Lenis glides to section links itself */
+.progress { display: none; }
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .progress { display: block; position: fixed; inset: 0 0 auto; z-index: 70; height: 3px; background: var(--blue); transform-origin: left; animation-name: progress; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(root); }
+    .proj { animation-name: settle; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+  }
+  @media (prefers-reduced-motion: no-preference) and (min-width: 1101px) {
+    .plate { animation-name: drift; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(root); animation-range: 0 800px; }
+  }
+}
+@keyframes progress { from { transform: scaleX(0); } to { transform: none; } }
+@keyframes settle { from { scale: 0.95; } to { scale: 1; } }
+@keyframes drift { from { translate: 0 0; } to { translate: 0 -40px; } }
 
 /* ---------- drawing motion (only after the observer in Base.astro adds .motion) ---------- */
 /* Only transform and opacity animate. Loops pause while a drawing is off screen; .played starts one-shot motion once. */
@@ -358,4 +372,6 @@ html.lenis { scroll-behavior: auto; } /* Lenis glides to section links itself */
   [data-reveal].reveal-pending { opacity: 1; transform: none; transition: none; }
   .motion .wipe { transform: none; }
   .motion .foot-hatch { clip-path: none; }
+  .progress { display: none; }
+  .proj, .plate { animation: none; }
 }

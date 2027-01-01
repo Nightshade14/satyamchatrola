@@ -13,6 +13,7 @@ Live: **https://nightshade14.github.io/satyamchatrola/**
 - `src/lib/hairline.js` is the engine of [@lucasmarkes/hairline](https://github.com/lucasmarkes/hairline) 0.5.1 (MIT), copied because the npm package exports only finished figures. Do not edit it; `hairline.d.ts` types the parts in use.
 - All text, statistics, and links are in the static HTML. Scripts only add smooth mouse wheel scrolling, scroll reveals, the mobile menu, the current section in the nav, the tagline word reveal, the hero ticker tape, and the steps and motion in the drawings.
 - [Lenis](https://github.com/darkroomengineering/lenis) smooths the mouse wheel (`src/lib/smooth-scroll.ts`). The page moves as far as it would without it. Touchpads and phones keep the browser's own scrolling, and phones do not download it.
+- The progress line, the hero drawing's drift, and the project cards' growth are CSS scroll animations in `global.css`. Write them with separate `animation-*` properties: the build merges the `animation` shorthand with `animation-timeline` into a form that browsers reject.
 - The drawings with CSS motion (care-companion and the footer) carry `data-motion`. Their looping motion runs only while on screen; one-shot motion plays the first time a drawing shows. Each drawing is complete and still until the script runs.
 - Reduced motion turns off reveals, the tagline animation, the ticker tape, and the drawing motion. The ticker tape also pauses off screen and in hidden tabs.
 - Canonical and social URLs and the sitemap include the GitHub Pages project path.

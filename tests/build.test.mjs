@@ -28,6 +28,14 @@ test('every drawing is complete, with its first step explained, before JavaScrip
   }
 });
 
+test('the scroll effects keep their timelines in the built CSS', async () => {
+  const sheets = tags.filter((tag) => attr(tag, 'rel') === 'stylesheet').map((tag) => attr(tag, 'href').replace('/satyamchatrola/', ''));
+  const css = (await Promise.all(sheets.map(read))).join('');
+  for (const name of ['progress', 'settle', 'drift']) {
+    assert.match(css, new RegExp(`\\{[^{}]*animation-name:${name};[^{}]*animation-timeline:(scroll|view)\\(`), `${name} has no timeline`);
+  }
+});
+
 test('the canonical and social URLs use the GitHub Pages project path', () => {
   const canonical = tags.find(tag => attr(tag, 'rel') === 'canonical');
   const social = tags.find(tag => attr(tag, 'property') === 'og:url');
