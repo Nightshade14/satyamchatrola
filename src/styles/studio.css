@@ -32,7 +32,6 @@ main p { text-wrap: pretty; }
 .lines > span { display: block; overflow: hidden; padding-bottom: 0.14em; margin-bottom: -0.14em; } .lines b { display: block; font-weight: inherit; }
 .m-intro { margin-top: clamp(20px, 3.4vh, 40px); max-width: 30em; color: var(--on-ink); font-size: 19px; }
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 26px; } .acts .plain { color: var(--paper); }
-.ready-time { margin-top: clamp(20px, 3.4vh, 36px); color: var(--ink-line); font-size: 15px; } .ready-time b { color: var(--paper); font-weight: 600; } .ready-time.wait { visibility: hidden; }
 .intro-line { display: none; }
 .m-stage { --edge: max(var(--pad), calc((100vw - var(--wide)) / 2 + var(--pad))); grid-area: 1 / 2 / span 2 / auto; position: sticky; top: 0; height: 100svh; display: grid; align-items: center; margin: 0 calc(-1 * var(--edge)) 0 -5vw; padding: 0 var(--edge) 0 5vw; }
 html:not(.intro) .m-stage { -webkit-mask-image: linear-gradient(to right, transparent, black 5vw); mask-image: linear-gradient(to right, transparent, black 5vw); }
@@ -57,7 +56,7 @@ html:not(.intro) .m-stage { -webkit-mask-image: linear-gradient(to right, transp
 :is(.m-stage, .lead) [fill="url(#h45)"] { fill: url(#h45-light); } :is(.m-stage, .lead) [fill="url(#h45d)"] { fill: url(#h45d-light); } :is(.m-stage, .lead) [fill="url(#cross)"] { fill: url(#cross-light); } :is(.m-stage, .lead) [fill="url(#dots)"] { fill: url(#dots-light); } 
 
 /* The opening: the closed card alone on ink, then the cooler lifts, the card moves aside, and the words rise. */
-.intro .nav, .intro .m-intro, .intro .ready-time, .intro .m-stage svg > :not(.iso), .intro .guide { opacity: 0; }
+.intro .nav, .intro .m-intro, .intro .m-stage svg > :not(.iso), .intro .guide { opacity: 0; }
 .intro .lines b { transform: translateY(150%); }
 .intro .m-stage .stage { transform: translateX(var(--from-x, -25vw)) translateY(var(--from-y, 0)) scale(var(--near, 1.7)); }
 .intro .iso path { stroke-dasharray: var(--len, 420); animation: engrave 620ms calc(var(--at, 0) * 260ms) var(--io) both; }
@@ -69,7 +68,7 @@ html:not(.intro) .m-stage { -webkit-mask-image: linear-gradient(to right, transp
 .open .iso path { animation: none; stroke-dasharray: none; }
 .open .cooler { transform: none; transition: transform 1050ms 60ms var(--io); }
 .open .lines b { transform: none; transition: transform 800ms var(--ease); } .open .lines span:nth-child(1) b { transition-delay: 560ms; } .open .lines span:nth-child(2) b { transition-delay: 630ms; } .open .lines span:nth-child(3) b { transition-delay: 700ms; }
-.open .nav, .open .m-intro, .open .ready-time, .open .m-stage svg > :not(.iso), .open .guide { opacity: 1; transition: opacity 500ms 750ms var(--ease); }
+.open .nav, .open .m-intro, .open .m-stage svg > :not(.iso), .open .guide { opacity: 1; transition: opacity 500ms 750ms var(--ease); }
 .open .intro-line { opacity: 0; animation: none; transition: opacity 300ms var(--ease); }
 
 /* ---------- results: numbers at full size, bars to scale ---------- */
