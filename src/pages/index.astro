@@ -317,6 +317,11 @@ const navLinks = [
     const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     const reduced = reducedQuery.matches;
 
+    // Smooth mouse wheel. Phones have no wheel, so they don't download it.
+    if (!reduced && window.matchMedia('(any-pointer: fine)').matches) {
+      import('../lib/smooth-scroll').then(({ smoothScroll }) => smoothScroll());
+    }
+
     // Mobile menu: links stagger 60ms each, total capped at 400ms.
     const menuBtn = document.querySelector<HTMLButtonElement>('.menu-btn')!;
     const sheetLinks = [...document.querySelectorAll<HTMLAnchorElement>('#sheet a')];

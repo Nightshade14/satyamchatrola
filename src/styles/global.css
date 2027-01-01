@@ -324,6 +324,8 @@ footer { margin-top: var(--s-900); }
 [data-reveal].reveal-pending { opacity: 0; transform: translateY(32px); transition: opacity 700ms var(--ease), transform 700ms var(--ease); transition-delay: var(--d, 0ms); }
 [data-reveal].reveal-pending.in { opacity: 1; transform: none; }
 
+html.lenis { scroll-behavior: auto; } /* Lenis glides to section links itself */
+
 /* ---------- drawing motion (only after the observer in Base.astro adds .motion) ---------- */
 /* Only transform and opacity animate. Loops pause while a drawing is off screen; .played starts one-shot motion once. */
 .motion:not(.playing) * { animation-play-state: paused !important; } /* beats each rule's animation shorthand */

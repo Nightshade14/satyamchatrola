@@ -11,7 +11,8 @@ Live: **https://nightshade14.github.io/satyamchatrola/**
 - All illustrations are inline SVG engravings. The small ones are in `src/components/art/`, where `Defs.astro` defines the hatch patterns and the star symbol once.
 - The hero and the three specialty drawings explain a system step by step. Their code is in `src/figures/`, and `src/components/art/Figure.astro` shows them. The build draws the first step into the HTML with the same code that the browser runs (`still.ts`), so the two cannot differ. The script then adds the step buttons and the motion.
 - `src/lib/hairline.js` is the engine of [@lucasmarkes/hairline](https://github.com/lucasmarkes/hairline) 0.5.1 (MIT), copied because the npm package exports only finished figures. Do not edit it; `hairline.d.ts` types the parts in use.
-- All text, statistics, and links are in the static HTML. Scripts only add scroll reveals, the mobile menu, the current section in the nav, the tagline word reveal, the hero ticker tape, and the steps and motion in the drawings.
+- All text, statistics, and links are in the static HTML. Scripts only add smooth mouse wheel scrolling, scroll reveals, the mobile menu, the current section in the nav, the tagline word reveal, the hero ticker tape, and the steps and motion in the drawings.
+- [Lenis](https://github.com/darkroomengineering/lenis) smooths the mouse wheel (`src/lib/smooth-scroll.ts`). The page moves as far as it would without it. Touchpads and phones keep the browser's own scrolling, and phones do not download it.
 - The drawings with CSS motion (care-companion and the footer) carry `data-motion`. Their looping motion runs only while on screen; one-shot motion plays the first time a drawing shows. Each drawing is complete and still until the script runs.
 - Reduced motion turns off reveals, the tagline animation, the ticker tape, and the drawing motion. The ticker tape also pauses off screen and in hidden tabs.
 - Canonical and social URLs and the sitemap include the GitHub Pages project path.
@@ -33,7 +34,7 @@ npm audit --audit-level=high
 
 `npm run build` generates `dist/`. `npm test` alone expects an existing production build.
 
-Tests run the queue and circuit breaker simulation behind the reliability drawing, and check the generated HTML: the headline, statistics, and drawings without JavaScript, canonical URLs, local links and anchors, no placeholder text or empty links, no third party scripts or stylesheets, and the 404 page.
+Tests run the queue and circuit breaker simulation behind the reliability drawing, check how wheel events are told apart, and check the generated HTML: the headline, statistics, and drawings without JavaScript, canonical URLs, local links and anchors, no placeholder text or empty links, no third party scripts or stylesheets, and the 404 page.
 
 Before publishing UI changes, check narrow phones (320px and 390px), tablet and desktop widths, keyboard focus, the mobile menu, and section links. Confirm that the page stays readable with scripts off and with reduced motion. [The production readiness audit](docs/production-readiness.md) describes the earlier 3D design and is kept for history.
 
