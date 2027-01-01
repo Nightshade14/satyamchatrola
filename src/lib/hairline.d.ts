@@ -1,0 +1,43 @@
+// Types for the parts of the Hairline engine the drawings use. hairline.js documents each function at its top.
+export type Point = [number, number];
+type Ring = { u: number; v: number; nu: number; nv: number }[];
+type Project = (x: number, y: number, z: number) => Point;
+type Camera = { readonly brand: unique symbol };
+type Front = (sample: Ring[number]) => boolean;
+type Paths = { sil: string; crease: string };
+export type Solid = { g: SVGGElement; sil: SVGPathElement; cr: SVGPathElement };
+export type Spring = { x: number; t: number };
+export type Tween = { readonly brand: unique symbol };
+
+declare const HL: {
+  mk<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number>, parent: Element): SVGElementTagNameMap[K];
+  register(stage: Element, tick: (dt: number, now: number) => boolean): { wake(): void; unregister(): void };
+  reducedMotion(): boolean;
+  spring(x: number, options?: { eps?: number }): Spring;
+  stepS(spring: Spring, dt: number): boolean;
+  tween(value: number): Tween;
+  tset(tween: Tween, to: number, now: number, delay: number): void;
+  tval(tween: Tween, now: number): number;
+  tdone(tween: Tween, now: number): boolean;
+  EASE_LIFT(progress: number): number;
+  Cam(azimuth: number, k: number, scale: number): Camera;
+  fit(camera: Camera, points: [number, number, number][], cx: number, cy: number): void;
+  proj(camera: Camera): Project;
+  facing(camera: Camera): Front;
+  rrect(u0: number, v0: number, u1: number, v1: number, r: number, n: number): Ring;
+  circ(r: number, n: number): Ring;
+  rings(x0: number, y0: number, x1: number, y1: number, r: number, inset: number): [Ring, Ring];
+  prism(project: Project, front: Front, ring: Ring, inner: Ring, z0: number, z1: number): Paths;
+  ringAt(project: Project, ring: Ring, z: number): Point[];
+  hull(points: Point[]): Point[];
+  poly(points: Point[]): string;
+  open(points: Point[]): string;
+  seg(a: Point, b: Point): string;
+  solid(parent: Element): Solid;
+  put(solid: Solid, paths: Paths): void;
+  clamp(v: number, a: number, b: number): number;
+  lerp(a: number, b: number, t: number): number;
+  rad(degrees: number): number;
+  r2(n: number): number;
+};
+export default HL;
