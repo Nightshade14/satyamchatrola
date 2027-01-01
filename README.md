@@ -46,7 +46,7 @@ Copy and data live at the top of `src/pages/index.astro`: the `proof`, `pillars`
 
 Design tokens (colors, spacing, easing), the reset, and the drawing styles are in `src/styles/global.css`; the page's own styles are in `src/styles/studio.css`; font declarations are in `src/styles/fonts.css`. PDFs live under `public/pdf/`.
 
-`public/images/satyam-social-card.jpg` is the link preview image (`og:image`). It is a 1200 × 627 card on ink blue with the hero headline, the name and role, and the hero's graphics card, with no photo or small labels. Update it when the headline changes.
+`public/images/satyam-link-preview.jpg` is the link preview image (`og:image`). It is a 2400 × 1254 card, twice the minimum size LinkedIn accepts so it stays sharp, on ink blue with the hero headline, the name and role, and the hero's graphics card, with thicker lines and no photo or small labels. Update it when the headline changes.
 
 ## Deployment
 
