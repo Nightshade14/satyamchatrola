@@ -18,7 +18,7 @@ const LINKEDIN = 'https://www.linkedin.com/in/satyamchatrola';
 const proof: { value: string; label: string; bars?: { name: string; size: number; now?: boolean }[] }[] = [
   { value: '13 ms', label: 'p99 latency in production, down from 395 ms', bars: [{ name: '395 ms', size: 100 }, { name: '13 ms', size: 3.3, now: true }] },
   { value: '355 MB', label: 'Deploy image, down from 14 GB', bars: [{ name: '14 GB', size: 100 }, { name: '355 MB', size: 2.5, now: true }] },
-  { value: '+34%', label: 'Click through rate lift', bars: [{ name: 'before', size: 74.6 }, { name: 'after', size: 100, now: true }] },
+  { value: '+34%', label: 'Click-through rate lift', bars: [{ name: 'before', size: 74.6 }, { name: 'after', size: 100, now: true }] },
   { value: '5M+', label: 'SKUs in the retrieval system' },
 ];
 
@@ -31,7 +31,7 @@ const pillars = [
   {
     name: 'Reliability',
     figure: 'overload',
-    body: 'Async load shedding, backpressure, and circuit breakers under heavy traffic, incident root cause work, and drift monitoring that catches a decaying model early.',
+    body: 'Async load shedding, backpressure, and circuit breakers under heavy traffic, incident root-cause work, and drift monitoring that catches a decaying model early.',
   },
   {
     name: 'Evals',
@@ -52,12 +52,12 @@ const jobs: Job[] = [
     role: 'AI Engineer (Systems, Real-Time)',
     dates: 'March 2026 to present',
     results: [
-      { metric: '7 min', text: 'From pull request to production, with multi stage Docker builds. It took 30 minutes before, and the image shrank from 14 GB to 355 MB.', bars: [{ name: '30 minutes', size: 100 }, { name: '7 minutes', size: 23.3, now: true }] },
+      { metric: '7 min', text: 'From pull request to production, with multi-stage Docker builds. It took 30 min before, and the image shrank from 14 GB to 355 MB.', bars: [{ name: '30 min', size: 100 }, { name: '7 min', size: 23.3, now: true }] },
       { metric: 'Root cause', text: 'Found and resolved a production traffic skew: requests were silently misrouted between two builds during a Jenkins to ArgoCD migration. Engineering leadership recognized the work.' },
     ],
     more: [
       { metric: '395 to 13 ms', text: 'Cut p99 latency by moving blocking calls off the asyncio event loop, while keeping session order intact. Mean loop lag fell 71%.' },
-      { metric: 'Async logging', text: 'Kept throughput steady under heavy concurrent load with an async logging queue: watermark based load shedding and backpressure to reduce GIL contention.' },
+      { metric: 'Async logging', text: 'Kept throughput steady under heavy concurrent load with an async logging queue: watermark-based load shedding and backpressure to reduce GIL contention.' },
       { metric: 'Evals, now', text: 'Building evals for model decisions: candidate models are tested against product criteria and performance before one is chosen.' },
     ],
   },
@@ -66,10 +66,10 @@ const jobs: Job[] = [
     role: 'Machine Learning Engineer',
     dates: 'May 2020 to June 2023, October 2025 to March 2026',
     results: [
-      { metric: '$300K+', text: 'In annual recurring revenue, with a 34% lift in click through rate, from better features and model quality across production pipelines.' },
+      { metric: '$300K+', text: 'In annual recurring revenue, with a 34% lift in click-through rate, from better features and model quality across production pipelines.' },
     ],
     more: [
-      { metric: '5M+ SKUs', text: 'Built a retrieval system with a two tower network and BM25. DeepFM ranking reached 0.87 NDCG@10 and a 7.2% lift.' },
+      { metric: '5M+ SKUs', text: 'Built a retrieval system with a two-tower network and BM25. DeepFM ranking reached 0.87 NDCG@10 and a 7.2% lift.' },
     ],
   },
 ];
@@ -80,12 +80,12 @@ const featured: Project = {
   name: 'care-companion',
   url: 'https://github.com/care-ai-mlops/care-companion',
  
-  desc: 'A production grade CNN inference service with P90 at 250 ms, on FastAPI and NVIDIA Triton. It runs GPU (TensorRT) and CPU (OpenVINO) backends, with Prometheus and Grafana to catch data drift and model decay in real time.',
+  desc: 'A production-grade CNN inference service with p90 at 250 ms, on FastAPI and NVIDIA Triton. It runs GPU (TensorRT) and CPU (OpenVINO) backends, with Prometheus and Grafana to catch data drift and model decay in real time.',
 };
 
 const projects: Project[] = [
-  { name: 'research-mate', url: 'https://github.com/Nightshade14/research-mate', desc: 'A contextual RAG research assistant on AWS. Binary quantized embeddings and an in memory vector store keep retrieval fast.' },
-  { name: 'vllm-demo', url: 'https://github.com/Nightshade14/vllm-demo', desc: 'Reproducible LLM serving with vLLM, packaged in Docker images for portable, high throughput inference.' },
+  { name: 'research-mate', url: 'https://github.com/Nightshade14/research-mate', desc: 'A contextual RAG research assistant on AWS. Binary-quantized embeddings and an in-memory vector store keep retrieval fast.' },
+  { name: 'vllm-demo', url: 'https://github.com/Nightshade14/vllm-demo', desc: 'Reproducible LLM serving with vLLM, packaged in Docker images for portable, high-throughput inference.' },
   { name: 'semantic_cache_and_RAG', url: 'https://github.com/Nightshade14/semantic_cache_and_RAG', desc: 'A semantic cache, vector store, and RAG on FAISS. Repeat questions with the same meaning come from cache, which cuts latency and cost.' },
   { name: 'truss-demo', url: 'https://github.com/Nightshade14/truss-demo', desc: 'Model packaging and deployment with Truss: a trained model becomes a served endpoint with very little glue code.' },
   { name: 'my_LLM', url: 'https://github.com/Nightshade14/my_LLM', desc: 'A language model built from scratch in PyTorch, grown step by step toward current production architecture.' },
@@ -100,7 +100,7 @@ const articles = [
   },
   {
     title: 'The Transformer Architecture: A First-Principles Analysis from Self-Attention to KV Caching',
-    desc: 'The transformer from self attention up to the KV cache: the mechanics that inference optimization is built on.',
+    desc: 'The transformer from self-attention up to the KV cache: the mechanics that inference optimization is built on.',
     url: 'https://satyamchatrola.substack.com/p/from-tokens-to-text-deconstructing',
   },
 ];
@@ -170,7 +170,7 @@ const navLinks = [
     </section>
 
     <section class="focus" id="focus">
-      <h2 class="big">Fast to answer, hard to break, measured to be right</h2>
+      <h2 class="big">What I work on between a request and its answer</h2>
       {pillars.map(({ name, figure, body }) => (
         <article class="sheet-row" data-tone={name === 'Reliability' ? 'lo' : 'hi'}>
           <div class="sheet-in">
@@ -191,7 +191,7 @@ const navLinks = [
 
     <section class="record" id="experience">
       <div class="record-head">
-        <h2 class="big">Production work, measured</h2>
+        <h2 class="big">What changed in production</h2>
         <div>
           <p>My work sits where async systems, concurrency, and ML serving meet. I am going deeper into LLM serving: throughput, KV cache efficiency, and tail latency.</p>
           <p class="tools">{skills.join(', ')}</p>
@@ -238,13 +238,13 @@ const navLinks = [
         <h3>Benchmarking <span>Fine-Tuned</span> Transformers, LLMs and LSTM Networks for Automated Essay Scoring</h3>
         <p class="num" aria-hidden="true">5.7%</p>
         <div class="paper-copy">
-          <p>Peer reviewed. How transformer fine tuning, LLMs, and recurrent baselines trade accuracy against scoring cost. The fine tuned approach beat prior benchmarks by 5.7%.</p>
+          <p>Peer reviewed. How transformer fine-tuning, LLMs, and recurrent baselines trade accuracy against scoring cost. The fine-tuned approach beat prior benchmarks by 5.7%.</p>
           <a class="plain" href={PAPER_URL} target="_blank" rel="noopener">Read on ResearchGate</a>
         </div>
       </article>
       <ul class="index essays">
         {articles.map((a) => <li><a href={a.url} target="_blank" rel="noopener"><h3>{a.title}</h3><p>{a.desc} <b>Read on Substack</b></p><Icon name="arrow-up-right" /></a></li>)}
-        <li><a href={QUALCOMM_URL} target="_blank" rel="noopener"><h3>Quoted by name on the power efficiency of on device LLM inference</h3><p>On Device AI Builders Hackathon by Qualcomm, LM Studio, and Microsoft, at NYU Tandon. <b>Read on Qualcomm</b></p><Icon name="arrow-up-right" /></a></li>
+        <li><a href={QUALCOMM_URL} target="_blank" rel="noopener"><h3>Quoted by name on the power efficiency of <span>on-device</span> LLM inference</h3><p>On-Device AI Builders Hackathon by Qualcomm, LM Studio, and Microsoft, at NYU Tandon. <b>Read on Qualcomm</b></p><Icon name="arrow-up-right" /></a></li>
       </ul>
     </section>
   </main>
@@ -257,7 +257,7 @@ const navLinks = [
     </div>
     <FooterTrace />
     <div class="foot">
-      <span>© 2026 Satyam Chatrola</span>
+      <span>© {new Date().getFullYear()} Satyam Chatrola</span>
       <div class="foot-links">{socials.map((l) => <a class="plain" href={l.url} target="_blank" rel="noopener">{l.label}</a>)}</div>
     </div>
   </footer>

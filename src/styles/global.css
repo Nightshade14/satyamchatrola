@@ -121,7 +121,7 @@ h1, h2, h3 { text-wrap: balance; }
 .stage .req.no { fill: var(--ground); stroke: var(--navy); stroke-width: 1.2; }
 .stage text { font: 500 10.5px var(--mono); letter-spacing: -0.03em; fill: #2C4897; paint-order: stroke; stroke: var(--ground); stroke-width: 3; stroke-linejoin: round; }
 .stage text.on { fill: var(--navy); font-weight: 600; }
-.stage text.dim { fill: #5B70AE; }
+.stage text.dim { fill: #495D9C; }
 .stage text.off { fill: #A5B2D4; }
 /* The card in perspective: solids hide what is behind them. Class names are the engine's (src/lib/hairline.js). */
 .iso path { fill: var(--ground); stroke: #7489C2; stroke-width: 1; stroke-linecap: round; vector-effect: non-scaling-stroke; transition: stroke 260ms var(--ease); }
@@ -166,7 +166,7 @@ html.lenis { scroll-behavior: auto; } /* Lenis glides to section links itself */
 
 /* care-companion: after the drift line draws, the alert dot sends out a ring. */
 .pulse { opacity: 0; }
-.motion.played .pulse { transform-box: fill-box; transform-origin: center; animation: pulse 2s ease-out 1.8s infinite; }
+.motion.played .pulse { transform-box: fill-box; transform-origin: center; animation: pulse 2s ease-out 1.8s; }
 @keyframes pulse { from { transform: scale(1); opacity: 0.8; } to { transform: scale(3.2); opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
