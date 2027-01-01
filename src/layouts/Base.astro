@@ -19,7 +19,7 @@ const { title, description, path = '', noindex = false } = Astro.props;
 const site = Astro.site?.href ?? 'https://nightshade14.github.io/';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const canonical = new URL(`${base}/${path}`, site).href;
-const ogImage = new URL(`${base}/images/satyam-social-card.jpg`, site).href;
+const ogImage = new URL(`${base}/images/satyam-link-preview.jpg`, site).href;
 ---
 
 <!doctype html>
@@ -58,6 +58,8 @@ const ogImage = new URL(`${base}/images/satyam-social-card.jpg`, site).href;
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="2400" />
+    <meta property="og:image:height" content="1254" />
     <meta property="og:image:alt" content="Satyam Chatrola, AI Systems Engineer: I make LLMs fast, reliable, and measured. Engraved drawing of a GPU." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
