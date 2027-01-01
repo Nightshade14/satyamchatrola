@@ -9,12 +9,39 @@ const tags = [...html.matchAll(/<[^!][^>]*>/g)].map(([tag]) => tag);
 const attr = (tag, name) => tag.match(new RegExp(`\\b${name}="([^"]*)"`))?.[1];
 
 test('the headline is readable before JavaScript runs', () => {
-  assert.match(html, /<h1\b[^>]*>I make LLMs fast,<br>reliable, and measured\.<\/h1>/);
+  const headline = html.match(/<h1\b[^>]*>(.*?)<\/h1>/s)?.[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
+  assert.equal(headline, 'I make LLMs fast, reliable, and measured.');
 });
 
 test('statistics show their final values in the static page', () => {
-  const values = [...html.matchAll(/<div class="num">([^<]*)<\/div>/g)].map(([, value]) => value);
-  assert.deepEqual(values, ['71%', '355 MB', '5M+', '+34%']);
+  const values = [...html.matchAll(/<p class="num">([^<]*)<\/p>/g)].map(([, value]) => value);
+  assert.deepEqual(values, ['13 ms', '355 MB', '+34%', '5M+']);
+});
+
+test('every drawing is complete, with its first step explained, before JavaScript runs', () => {
+  const figures = html.split('data-figure="').slice(1);
+  assert.deepEqual(figures.map((f) => f.slice(0, f.indexOf('"'))), ['attention', 'overload', 'scorecard']);
+  for (const figure of figures) {
+    const svg = figure.slice(figure.indexOf('<svg'), figure.indexOf('</svg>'));
+    assert.ok(svg.split('<text').length > 8, 'drawing has no labels');
+    assert.doesNotMatch(svg, /NaN|undefined/);
+    assert.match(figure, /<p class="step-text[^>]*>[^<]{40,}<\/p>/);
+  }
+});
+
+test('the graphics card and its three steps are in the page before JavaScript runs', () => {
+  const machine = html.slice(html.indexOf('class="machine"'), html.indexOf('class="proof"'));
+  assert.match(machine, /class="cooler"/);
+  assert.doesNotMatch(machine, /NaN|undefined/);
+  assert.deepEqual([...machine.matchAll(/<h2>([^<]*)<\/h2>/g)].map(([, name]) => name), ['Prefill', 'Decode', 'Batching']);
+});
+
+test('the scroll effects keep their timelines in the built CSS', async () => {
+  const sheets = tags.filter((tag) => attr(tag, 'rel') === 'stylesheet').map((tag) => attr(tag, 'href').replace('/satyamchatrola/', ''));
+  const css = (await Promise.all(sheets.map(read))).join('');
+  for (const name of ['bar', 'ink', 'rise']) {
+    assert.match(css, new RegExp(`\\{[^{}]*animation-name:${name};[^{}]*animation-timeline:(scroll|view)\\(`), `${name} has no timeline`);
+  }
 });
 
 test('the canonical and social URLs use the GitHub Pages project path', () => {

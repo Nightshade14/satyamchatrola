@@ -1,0 +1,74 @@
+---
+// The hero: the graphics card stays on screen while the page scrolls past it, and each step of serving a request
+// brings it to the next state. The first state is in the HTML; the script brings it to life.
+import { serving } from '../../figures/serving';
+import { still } from '../../figures/still';
+---
+<div class="machine">
+  <div class="m-open"><slot /></div>
+  <div class="m-stage">
+    <div class="stage" role="img" aria-label={serving.means}>
+      <svg viewBox={serving.box.join(' ')} aria-hidden="true"><Fragment set:html={still(serving)} /></svg>
+    </div>
+  </div>
+  <div class="m-steps">
+    {serving.steps.map((s) => (
+      <section class="m-step">
+        <h2>{s.label}</h2>
+        <p>{s.text}</p>
+      </section>
+    ))}
+    <div class="m-end"></div>
+  </div>
+</div>
+
+<script>
+  import { serving } from '../../figures/serving';
+
+  const root = document.documentElement;
+  const machine = document.querySelector<HTMLElement>('.machine')!;
+  const stage = machine.querySelector<HTMLElement>('.stage')!;
+  const svg = stage.querySelector('svg')!;
+  svg.replaceChildren();
+  const draw = serving.mount(stage, svg, () => {});
+  let current = serving.start;
+  draw(current);
+
+  // Each part of the page has its own view: the styles move the drawing closer, and close the card at the end.
+  const steps = [...machine.querySelectorAll('.m-step')];
+  const seen = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (!e.isIntersecting) return;
+    const at = steps.indexOf(e.target);
+    machine.dataset.view = at >= 0 ? String(at) : e.target.className;
+    const step = e.target.className === 'm-end' ? steps.length - 1 : at;
+    if (step < 0) return;
+    steps.forEach((s, i) => s.classList.toggle('now', i === step)); // the last one read stays lit
+    if (step === current) return;
+    current = step;
+    draw(step);
+  }), { rootMargin: window.matchMedia('(max-width: 760px)').matches ? '-74% 0px -26% 0px' : '-50% 0px -50% 0px' });
+  machine.querySelectorAll('.m-open, .m-step, .m-end').forEach((part) => seen.observe(part));
+
+  // In the opening each line is engraved in turn, from the back of the card to the front.
+  if (root.classList.contains('intro')) {
+    const paths = [...svg.querySelectorAll<SVGPathElement>('.iso path')];
+    const scale = svg.getScreenCTM()!.a; // strokes keep their width at every size, so their dashes are in screen pixels
+    const lengths = paths.map((path) => Math.ceil(path.getTotalLength() * scale) + 2);
+    paths.forEach((path, i) => { path.style.setProperty('--at', String(i / paths.length)); path.style.setProperty('--len', String(lengths[i])); });
+  }
+
+  // The opening. The number is measured: milliseconds from the click to a page that is ready to use.
+  const ready = Math.max(1, Math.round(performance.now()));
+  const time = document.querySelector<HTMLElement>('.ready-time')!;
+  for (const b of document.querySelectorAll('.ready-time b, .intro-line b')) b.textContent = `${ready.toLocaleString('en-US')} ms`;
+  if (ready < 1000) time.classList.remove('wait');
+  const end = () => root.classList.remove('intro', 'open');
+  if (root.classList.contains('intro')) {
+    sessionStorage.setItem('opened', '1');
+    if (ready > 1000) end(); // a slow connection has already waited long enough
+    const lift = setTimeout(() => root.classList.add('open'), 800);
+    const done = setTimeout(end, 2250);
+    const skip = () => { clearTimeout(lift); clearTimeout(done); end(); };
+    for (const type of ['wheel', 'keydown', 'pointerdown', 'touchstart']) window.addEventListener(type, skip, { once: true, passive: true });
+  }
+</script>

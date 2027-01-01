@@ -1,0 +1,43 @@
+---
+// A drawing with named steps. The first step and its text are in the HTML; the script adds the step buttons and the motion.
+import { figures, type FigureName } from '../../figures';
+import { still } from '../../figures/still';
+
+interface Props { name: FigureName }
+const { name } = Astro.props;
+const figure = figures[name];
+---
+<div class="figure" data-figure={name}>
+  <div class="stage" role="img" aria-label={figure.means}>
+    <svg viewBox={figure.box.join(' ')} aria-hidden="true"><Fragment set:html={still(figure)} /></svg>
+  </div>
+  <div class="steps" role="group" aria-label="Steps of this drawing">
+    {figure.steps.map((s, i) => <button type="button" class="caption-4" aria-pressed={i === figure.start ? 'true' : 'false'}>{s.label}</button>)}
+  </div>
+  <p class="step-text body-6" aria-live="polite">{figure.steps[figure.start].text}</p>
+</div>
+
+<script>
+  import { figures, type FigureName } from '../../figures';
+
+  document.querySelectorAll<HTMLElement>('[data-figure]').forEach((root) => {
+    const figure = figures[root.dataset.figure as FigureName];
+    const stage = root.querySelector<HTMLElement>('.stage')!;
+    const svg = stage.querySelector('svg')!;
+    const text = root.querySelector('.step-text')!;
+    const buttons = [...root.querySelectorAll('button')];
+    let current = figure.start;
+    const show = (step: number) => {
+      current = step;
+      text.textContent = figure.steps[step].text;
+      buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === step)));
+      draw(step);
+    };
+    svg.replaceChildren();
+    const draw = figure.mount(stage, svg, (step) => { if (step !== current) show(step); });
+    draw(current);
+    // A click on the current step plays it again from its start.
+    buttons.forEach((b, i) => b.addEventListener('click', () => show(i)));
+    root.classList.add('ready');
+  });
+</script>

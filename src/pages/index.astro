@@ -1,87 +1,95 @@
 ---
 import Base from '../layouts/Base.astro';
-import Icon, { type IconName } from '../components/Icon.astro';
-import HeroGpu from '../components/art/HeroGpu.astro';
-import Ornament from '../components/art/Ornament.astro';
-import InferenceDiagram from '../components/art/InferenceDiagram.astro';
-import ReliabilityDiagram from '../components/art/ReliabilityDiagram.astro';
-import EvalsDiagram from '../components/art/EvalsDiagram.astro';
+import Icon from '../components/Icon.astro';
+import Figure from '../components/art/Figure.astro';
+import Machine from '../components/art/Machine.astro';
+import Requests from '../components/art/Requests.astro';
+import '../styles/studio.css';
 import CareCompanionDiagram from '../components/art/CareCompanionDiagram.astro';
-import CtaGrid from '../components/art/CtaGrid.astro';
 import FooterTrace from '../components/art/FooterTrace.astro';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const RESUME = `${base}/pdf/Satyam_Chandrakant_Chatrola_Resume.pdf`;
-const PAPER_PDF = `${base}/pdf/satyam-chatrola-research-paper.pdf`;
 const PAPER_URL =
   'https://www.researchgate.net/publication/388835538_Benchmarking_Fine-Tuned_Transformers_LLMs_and_LSTM_Networks_for_Automated_Essay_Scoring';
 const LINKEDIN = 'https://www.linkedin.com/in/satyamchatrola';
 
-type Pillar = 'Inference' | 'Reliability' | 'Retrieval';
-const pillarIcon: Record<Pillar, IconName> = {
-  Inference: 'cpu',
-  Reliability: 'shield-check',
-  Retrieval: 'magnifying-glass',
-};
-
-// The ticker tape under the hero repeats this sentence, one token per box.
-const tapeSentence = ['Serve', ' every', ' token', ' fast', ',', ' keep', ' the', ' service', ' up', ',', ' and', ' measure', ' that', ' each', ' answer', ' holds', ' up', '.', '⏎'];
-const tape = [...tapeSentence, ...tapeSentence, ...tapeSentence];
-
-const stats: { pillar: Pillar; value: string; label: string }[] = [
-  { pillar: 'Inference', value: '71%', label: 'p99 latency cut in production' },
-  { pillar: 'Reliability', value: '355 MB', label: 'Deploy image, down from 14 GB' },
-  { pillar: 'Retrieval', value: '5M+', label: 'SKUs served by hybrid retrieval' },
-  { pillar: 'Retrieval', value: '+34%', label: 'Click through rate lift' },
+// The bars are drawn to scale: each length is a share of the longest bar beside it.
+const proof: { value: string; label: string; bars?: { name: string; size: number; now?: boolean }[] }[] = [
+  { value: '13 ms', label: 'p99 latency in production, down from 395 ms', bars: [{ name: '395 ms', size: 100 }, { name: '13 ms', size: 3.3, now: true }] },
+  { value: '355 MB', label: 'Deploy image, down from 14 GB', bars: [{ name: '14 GB', size: 100 }, { name: '355 MB', size: 2.5, now: true }] },
+  { value: '+34%', label: 'Click through rate lift', bars: [{ name: 'before', size: 74.6 }, { name: 'after', size: 100, now: true }] },
+  { value: '5M+', label: 'SKUs in the retrieval system' },
 ];
 
 const pillars = [
   {
     name: 'Inference',
-    Diagram: InferenceDiagram,
+    figure: 'attention',
     body: 'Batching, KV cache reuse, quantization, and semantic caching, so the first token arrives sooner and every token after it costs less.',
   },
   {
     name: 'Reliability',
-    Diagram: ReliabilityDiagram,
+    figure: 'overload',
     body: 'Async load shedding, backpressure, and circuit breakers under heavy traffic, incident root cause work, and drift monitoring that catches a decaying model early.',
   },
   {
     name: 'Evals',
-    Diagram: EvalsDiagram,
+    figure: 'scorecard',
     body: 'I build the evals that decide which model ships: candidate models are tested against product criteria and performance, side by side, before one is chosen.',
   },
-];
+] as const;
 
 const skills = ['Python asyncio', 'vLLM', 'Docker', 'ArgoCD', 'FAISS'];
 
-const highlights: { metric: string; text: string }[] = [
-  { metric: 'Current', text: 'Building evals for model decisions: candidate models are tested against product criteria and performance before one is chosen.' },
-  { metric: '71%', text: 'Cut p99 latency by moving blocking calls off the asyncio event loop, while keeping session order intact.' },
-  { metric: 'Async', text: 'Kept throughput steady under heavy concurrent load with an async logging queue: watermark based load shedding and backpressure to reduce GIL contention.' },
-  { metric: '<7 min', text: 'Rebuilt multi stage Docker builds. The image went from 14 GB to 355 MB, and PR to production went from 30 minutes to under 7.' },
-  { metric: 'Root cause', text: 'Found a silent misrouting between builds that caused a production traffic skew during a Jenkins to ArgoCD migration. Engineering leadership recognized the fix.' },
-  { metric: '$300K+', text: 'Built hybrid retrieval (two tower network, FAISS, and BM25) over 5M+ SKUs. Conversion rose 7.2% and click through rose 34%, driving $300K+ ARR.' },
+type Result = { metric: string; text: string; bars?: { name: string; size: number; now?: boolean }[] };
+type Job = { company: string; role: string; dates: string; results: Result[]; more: Result[] };
+
+// The résumé in public/pdf/ is the source of truth for every claim here and in `proof`.
+const jobs: Job[] = [
+  {
+    company: 'Mursion',
+    role: 'AI Engineer (Systems, Real-Time)',
+    dates: 'March 2026 to present',
+    results: [
+      { metric: '7 min', text: 'From pull request to production, with multi stage Docker builds. It took 30 minutes before, and the image shrank from 14 GB to 355 MB.', bars: [{ name: '30 minutes', size: 100 }, { name: '7 minutes', size: 23.3, now: true }] },
+      { metric: 'Root cause', text: 'Found and resolved a production traffic skew: requests were silently misrouted between two builds during a Jenkins to ArgoCD migration. Engineering leadership recognized the work.' },
+    ],
+    more: [
+      { metric: '395 to 13 ms', text: 'Cut p99 latency by moving blocking calls off the asyncio event loop, while keeping session order intact. Mean loop lag fell 71%.' },
+      { metric: 'Async logging', text: 'Kept throughput steady under heavy concurrent load with an async logging queue: watermark based load shedding and backpressure to reduce GIL contention.' },
+      { metric: 'Evals, now', text: 'Building evals for model decisions: candidate models are tested against product criteria and performance before one is chosen.' },
+    ],
+  },
+  {
+    company: 'Rapidops',
+    role: 'Machine Learning Engineer',
+    dates: 'May 2020 to June 2023, October 2025 to March 2026',
+    results: [
+      { metric: '$300K+', text: 'In annual recurring revenue, with a 34% lift in click through rate, from better features and model quality across production pipelines.' },
+    ],
+    more: [
+      { metric: '5M+ SKUs', text: 'Built a retrieval system with a two tower network and BM25. DeepFM ranking reached 0.87 NDCG@10 and a 7.2% lift.' },
+    ],
+  },
 ];
 
-type Project = { name: string; url: string; tag: string; desc: string; lang: string; langIcon: IconName };
+type Project = { name: string; url: string; desc: string };
 
 const featured: Project = {
   name: 'care-companion',
   url: 'https://github.com/care-ai-mlops/care-companion',
-  tag: 'serving · Triton',
+ 
   desc: 'A production grade CNN inference service with P90 at 250 ms, on FastAPI and NVIDIA Triton. It runs GPU (TensorRT) and CPU (OpenVINO) backends, with Prometheus and Grafana to catch data drift and model decay in real time.',
-  lang: 'Docker',
-  langIcon: 'package',
 };
 
 const projects: Project[] = [
-  { name: 'research-mate', url: 'https://github.com/Nightshade14/research-mate', tag: 'RAG · latency', desc: 'A contextual RAG research assistant on AWS. Binary quantized embeddings and an in memory vector store keep retrieval fast.', lang: 'Python', langIcon: 'file-py' },
-  { name: 'vllm-demo', url: 'https://github.com/Nightshade14/vllm-demo', tag: 'serving', desc: 'Reproducible LLM serving with vLLM, packaged in Docker images for portable, high throughput inference.', lang: 'Docker', langIcon: 'package' },
-  { name: 'semantic_cache_and_RAG', url: 'https://github.com/Nightshade14/semantic_cache_and_RAG', tag: 'caching', desc: 'A semantic cache, vector store, and RAG on FAISS. Repeat questions with the same meaning come from cache, which cuts latency and cost.', lang: 'Notebook', langIcon: 'notebook' },
-  { name: 'truss-demo', url: 'https://github.com/Nightshade14/truss-demo', tag: 'deployment', desc: 'Model packaging and deployment with Truss: a trained model becomes a served endpoint with very little glue code.', lang: 'Python', langIcon: 'file-py' },
-  { name: 'my_LLM', url: 'https://github.com/Nightshade14/my_LLM', tag: 'from scratch', desc: 'A language model built from scratch in PyTorch, grown step by step toward current production architecture.', lang: 'PyTorch', langIcon: 'fire' },
-  { name: 'my_micrograd', url: 'https://github.com/Nightshade14/my_micrograd', tag: 'foundations', desc: "A rebuild of Karpathy's micrograd, a tiny autograd engine, to learn backprop from first principles.", lang: 'Python', langIcon: 'file-py' },
+  { name: 'research-mate', url: 'https://github.com/Nightshade14/research-mate', desc: 'A contextual RAG research assistant on AWS. Binary quantized embeddings and an in memory vector store keep retrieval fast.' },
+  { name: 'vllm-demo', url: 'https://github.com/Nightshade14/vllm-demo', desc: 'Reproducible LLM serving with vLLM, packaged in Docker images for portable, high throughput inference.' },
+  { name: 'semantic_cache_and_RAG', url: 'https://github.com/Nightshade14/semantic_cache_and_RAG', desc: 'A semantic cache, vector store, and RAG on FAISS. Repeat questions with the same meaning come from cache, which cuts latency and cost.' },
+  { name: 'truss-demo', url: 'https://github.com/Nightshade14/truss-demo', desc: 'Model packaging and deployment with Truss: a trained model becomes a served endpoint with very little glue code.' },
+  { name: 'my_LLM', url: 'https://github.com/Nightshade14/my_LLM', desc: 'A language model built from scratch in PyTorch, grown step by step toward current production architecture.' },
+  { name: 'my_micrograd', url: 'https://github.com/Nightshade14/my_micrograd', desc: "A rebuild of Karpathy's micrograd, a tiny autograd engine, to learn backprop from first principles." },
 ];
 
 const articles = [
@@ -99,10 +107,10 @@ const articles = [
 
 const QUALCOMM_URL = 'https://www.qualcomm.com/developer/blog/2024/12/on-device-ai-builders-hackathon-qualcomm-lmstudio-microsoft';
 
-const socials: { label: string; url: string; icon: IconName }[] = [
-  { label: 'GitHub', url: 'https://github.com/Nightshade14', icon: 'github-logo' },
-  { label: 'LinkedIn', url: LINKEDIN, icon: 'linkedin-logo' },
-  { label: 'Résumé PDF', url: RESUME, icon: 'file-text' },
+const socials: { label: string; url: string }[] = [
+  { label: 'GitHub', url: 'https://github.com/Nightshade14' },
+  { label: 'LinkedIn', url: LINKEDIN },
+  { label: 'Résumé PDF', url: RESUME },
 ];
 
 const navLinks = [
@@ -116,7 +124,7 @@ const navLinks = [
   title="Satyam Chatrola, AI Systems Engineer for LLM inference, reliability, and evals"
   description="AI Systems Engineer at Mursion, specializing in LLM inference, reliability, and evals: low tail latency serving, systems that stay up under load, and measured model quality."
 >
-  <nav class="nav" aria-label="Primary">
+  <nav class="nav" data-on="ink" aria-label="Primary">
     <a class="brand title-4" href="#top"><svg aria-hidden="true"><use href="#star" /></svg>Satyam Chatrola</a>
     <div class="nav-links caption-1">
       {navLinks.map((l) => <a href={l.href}>{l.label}</a>)}
@@ -131,193 +139,138 @@ const navLinks = [
     <a class="btn btn-primary button-md" href={LINKEDIN} target="_blank" rel="noopener"><Icon name="linkedin-logo" />Message me on LinkedIn</a>
   </div>
 
+  <p class="intro-line" aria-hidden="true">Ready in <b></b>. The rest of this opening is just for show.</p>
+
   <main id="main" tabindex="-1">
-    <header class="hero shell" id="top">
-      <div class="panel">
-        <div class="panel-rule" aria-hidden="true"></div>
-        <div class="plate" aria-hidden="true"><HeroGpu /></div>
-
-        <div class="hero-copy">
-          <div class="who caption-1" data-reveal>
-            <img src={`${base}/images/satyam-avatar.jpg`} alt="Portrait of Satyam Chatrola" width="28" height="28" />
-            <span>Satyam Chatrola</span>
-          </div>
-          <h1 class="heading-1" data-reveal style="--d:80ms">I make LLMs fast,<br />reliable, and measured.</h1>
-          <p class="sub body-3 dim" data-reveal style="--d:160ms">AI Systems Engineer at Mursion, specializing in LLM inference, reliability, and evals. I serve models with low tail latency, keep them up under load, and measure that their answers hold up.</p>
-          <div class="ctas" data-reveal style="--d:240ms">
-            <a class="btn btn-primary button-md" href={LINKEDIN} target="_blank" rel="noopener"><Icon name="linkedin-logo" />Message me on LinkedIn</a>
-            <a class="text-link caption-1" href="#work">See selected work <Icon name="arrow-down" /></a>
+    <header id="top" data-tone="ink">
+      <Machine>
+        <h1 class="lines"><span><b>I make LLMs</b></span> <span><b>fast, reliable,</b></span> <span><b>and measured.</b></span></h1>
+        <div class="m-intro">
+          <p>AI Systems Engineer at Mursion. I serve models with low tail latency, keep them up under load, and measure that their answers hold up.</p>
+          <div class="acts">
+            <a class="act" href={LINKEDIN} target="_blank" rel="noopener"><Icon name="linkedin-logo" />Message me on LinkedIn</a>
+            <a class="plain" href="#work">See selected work</a>
           </div>
         </div>
-
-        <div class="tape" aria-hidden="true">
-          <div class="tape-track" id="tape">{tape.map((t) => <span class="tok caption-4">{t}</span>)}</div>
-        </div>
-      </div>
+        <p class="ready-time wait">This page was ready in <b>0 ms</b>.</p>
+      </Machine>
     </header>
 
-    <section class="block" style="padding-top:var(--s-600)" aria-label="Results">
-      <div class="shell stats">
-        {stats.map((s, i) => (
-          <div class="card stat" data-reveal style={`--d:${i * 60}ms`}>
-            <span class="ptag caption-4"><Icon name={pillarIcon[s.pillar]} />{s.pillar}</span>
-            <div class="num">{s.value}</div>
-            <p class="lbl caption-1 dim">{s.label}</p>
+    <section class="proof" aria-label="Results">
+      {proof.map((r) => (
+        <div class="fact">
+          <p class="num">{r.value}</p>
+          <p class="lbl">{r.label}</p>
+          {r.bars && (
+            <div class="bars" aria-hidden="true">
+              {r.bars.map((b) => <div class={`bar ${b.now ? 'now' : ''}`} style={`--w:${b.size}%`}><i></i><em>{b.name}</em></div>)}
+            </div>
+          )}
+        </div>
+      ))}
+    </section>
+
+    <section class="focus" id="focus">
+      <h2 class="big">Fast to answer, hard to break, measured to be right</h2>
+      {pillars.map(({ name, figure, body }) => (
+        <article class="sheet-row" data-tone={name === 'Reliability' ? 'lo' : 'hi'}>
+          <div class="sheet-in">
+            <div class="sheet-copy">
+              <h3>{name}</h3>
+              <p>{body}</p>
+            </div>
+            <Figure name={figure} />
           </div>
+        </article>
+      ))}
+    </section>
+
+    <section class="creed" data-tone="ink" aria-label="Tagline">
+      <p id="tagline">A model is only as good as its slowest response and its worst answer. I build for both.</p>
+      <Requests />
+    </section>
+
+    <section class="record" id="experience">
+      <div class="record-head">
+        <h2 class="big">Production work, measured</h2>
+        <div>
+          <p>My work sits where async systems, concurrency, and ML serving meet. I am going deeper into LLM serving: throughput, KV cache efficiency, and tail latency.</p>
+          <p class="tools">{skills.join(', ')}</p>
+        </div>
+      </div>
+      {jobs.map((job) => (
+        <article class="job">
+          <div class="job-side"><h3>{job.company}</h3><p><strong>{job.role}</strong></p><p>{job.dates}</p></div>
+          <div>
+            <ul class="record-list">
+              {job.results.map((h) => (
+                <li>
+                  <span>{h.metric}</span>
+                  {h.bars && <div class="bars" aria-hidden="true">{h.bars.map((b) => <div class={`bar ${b.now ? 'now' : ''}`} style={`--w:${b.size}%`}><i></i><em>{b.name}</em></div>)}</div>}
+                  <p>{h.text}</p>
+                </li>
+              ))}
+            </ul>
+            <ul class="record-more">
+              {job.more.map((h) => <li><h4>{h.metric}</h4><p>{h.text}</p></li>)}
+            </ul>
+          </div>
+        </article>
+      ))}
+    </section>
+
+    <section class="work" id="work">
+      <h2 class="big">Serving systems I built end to end</h2>
+      <a class="lead" data-tone="ink" href={featured.url} target="_blank" rel="noopener">
+        <div class="vignette" aria-hidden="true"><CareCompanionDiagram /></div>
+        <div class="lead-copy"><h3>{featured.name}</h3><p>{featured.desc}</p></div>
+      </a>
+      <ul class="index">
+        {projects.map((p) => (
+          <li><a href={p.url} target="_blank" rel="noopener"><h3>{p.name.split(/(?<=_)/).map((part) => <>{part}<wbr /></>)}</h3><p>{p.desc}</p><Icon name="arrow-up-right" /></a></li>
         ))}
-      </div>
+      </ul>
+      <a class="plain" href="https://github.com/Nightshade14?tab=repositories" target="_blank" rel="noopener">All repositories on GitHub</a>
     </section>
 
-    <Ornament />
-
-    <section class="block" id="focus">
-      <div class="shell">
-        <div class="section-head" data-reveal>
-          <span class="eyebrow caption-1"><svg aria-hidden="true"><use href="#star" /></svg>Three specialties</span>
-          <h2 class="heading-3">Fast to answer,<br />hard to break, measured to be right</h2>
+    <section class="words" id="writing">
+      <h2 class="big">I explain how the stack works</h2>
+      <article class="paper-lead" data-tone="ink">
+        <h3>Benchmarking <span>Fine-Tuned</span> Transformers, LLMs and LSTM Networks for Automated Essay Scoring</h3>
+        <p class="num" aria-hidden="true">5.7%</p>
+        <div class="paper-copy">
+          <p>Peer reviewed. How transformer fine tuning, LLMs, and recurrent baselines trade accuracy against scoring cost. The fine tuned approach beat prior benchmarks by 5.7%.</p>
+          <a class="plain" href={PAPER_URL} target="_blank" rel="noopener">Read on ResearchGate</a>
         </div>
-        <div class="pillars">
-          {pillars.map(({ name, Diagram, body }, i) => (
-            <article class="card pillar" data-reveal style={`--d:${i * 60}ms`}>
-              <div class="vig" aria-hidden="true"><Diagram /></div>
-              <h3 class="heading-5">{name}</h3>
-              <p class="body-6 dim">{body}</p>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    <section class="tagline" aria-label="Tagline">
-      <div class="shell">
-        <p class="heading-2" id="tagline">A model is only as good as its slowest response and its worst answer. I build for both.</p>
-      </div>
-    </section>
-
-    <section class="block" id="experience">
-      <div class="shell exp">
-        <div class="exp-side" data-reveal>
-          <span class="eyebrow caption-1"><svg aria-hidden="true"><use href="#star" /></svg>Experience</span>
-          <h2 class="heading-4">Production work, measured</h2>
-          <div class="role">
-            <p class="title-3">AI Systems Engineer</p>
-            <p class="body-6 dim">Mursion</p>
-          </div>
-          <p class="summary body-6 dim">My work sits where async systems, concurrency, and ML serving meet. I am going deeper into LLM serving: throughput, KV cache efficiency, and tail latency.</p>
-          <div class="chips caption-4">{skills.map((s) => <span class="chip">{s}</span>)}</div>
-        </div>
-        <div class="rows">
-          {highlights.map((h) => (
-            <div class="card row" data-reveal>
-              <span class="metric">{h.metric}</span>
-              <div>
-                <p class="body-3 dim">{h.text}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    <Ornament />
-
-    <section class="block" id="work">
-      <div class="shell">
-        <div class="section-head" data-reveal>
-          <span class="eyebrow caption-1"><svg aria-hidden="true"><use href="#star" /></svg>Selected work</span>
-          <h2 class="heading-3">Serving systems I built end to end</h2>
-        </div>
-        <div class="projects">
-          <a class="card proj feature" href={featured.url} target="_blank" rel="noopener" data-reveal>
-            <div class="proj-body">
-              <div class="proj-top"><span class="tag caption-4">{featured.tag}</span><Icon name="arrow-up-right" class="go" /></div>
-              <h3 class="title-2">{featured.name}</h3>
-              <p class="body-6 dim">{featured.desc}</p>
-              <div class="meta caption-4 faint">
-                <span><Icon name={featured.langIcon} />{featured.lang}</span>
-              </div>
-            </div>
-            <div class="vignette" aria-hidden="true"><CareCompanionDiagram /></div>
-          </a>
-          {projects.map((p, i) => (
-            <a class="card proj" href={p.url} target="_blank" rel="noopener" data-reveal style={`--d:${(i % 3) * 60}ms`}>
-              <div class="proj-top"><span class="tag caption-4">{p.tag}</span><Icon name="arrow-up-right" class="go" /></div>
-              <h3 class="title-2">{p.name}</h3>
-              <p class="body-6 dim">{p.desc}</p>
-              <div class="meta caption-4 faint">
-                <span><Icon name={p.langIcon} />{p.lang}</span>
-              </div>
-            </a>
-          ))}
-        </div>
-        <a class="text-link caption-1 all" href="https://github.com/Nightshade14?tab=repositories" target="_blank" rel="noopener" data-reveal><Icon name="github-logo" />All repositories on GitHub <Icon name="arrow-up-right" /></a>
-      </div>
-    </section>
-
-    <section class="block" id="writing">
-      <div class="shell">
-        <div class="section-head" data-reveal>
-          <span class="eyebrow caption-1"><svg aria-hidden="true"><use href="#star" /></svg>Writing and research</span>
-          <h2 class="heading-3">I explain how the stack works</h2>
-        </div>
-        <div class="writing">
-          <article class="card paper" data-reveal>
-            <div>
-              <span class="tag caption-4">Evals · peer reviewed</span>
-              <h3 class="heading-5">Benchmarking Fine-Tuned Transformers, LLMs and LSTM Networks for Automated Essay Scoring</h3>
-              <p class="body-6 dim">How transformer fine tuning, LLMs, and recurrent baselines trade accuracy against scoring cost. The fine tuned approach beat prior benchmarks by 5.7%.</p>
-            </div>
-            <div class="paper-links">
-              <a class="btn btn-sm button-sm" href={PAPER_URL} target="_blank" rel="noopener">Read on ResearchGate <Icon name="arrow-up-right" /></a>
-              <a class="btn btn-sm button-sm" href={PAPER_PDF} target="_blank" rel="noopener"><Icon name="file-pdf" />PDF</a>
-            </div>
-          </article>
-          {articles.map((a, i) => (
-            <a class="card" href={a.url} target="_blank" rel="noopener" data-reveal style={`--d:${i * 60}ms`}>
-              <span class="tag caption-4">Deep dive</span>
-              <h3 class="title-2">{a.title}</h3>
-              <p class="body-6 dim">{a.desc}</p>
-              <span class="read caption-1">Read on Substack <Icon name="arrow-up-right" /></span>
-            </a>
-          ))}
-          <a class="card quote" href={QUALCOMM_URL} target="_blank" rel="noopener" data-reveal>
-            <Icon name="quotes" />
-            <div>
-              <p class="title-3">Quoted by name on the power efficiency of on device LLM inference.</p>
-              <p class="body-6 faint">On Device AI Builders Hackathon · Qualcomm, LM Studio, and Microsoft, at NYU Tandon</p>
-            </div>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <section class="block" style="padding-top:0">
-      <div class="shell">
-        <div class="final" data-reveal>
-          <CtaGrid />
-          <h2 class="heading-3">Hiring for inference, reliability, or evals work?</h2>
-          <p class="body-3">Tell me about the team and the problem you want to solve.</p>
-          <a class="btn button-md" href={LINKEDIN} target="_blank" rel="noopener"><Icon name="linkedin-logo" />Message me on LinkedIn</a>
-        </div>
-      </div>
+      </article>
+      <ul class="index essays">
+        {articles.map((a) => <li><a href={a.url} target="_blank" rel="noopener"><h3>{a.title}</h3><p>{a.desc} <b>Read on Substack</b></p><Icon name="arrow-up-right" /></a></li>)}
+        <li><a href={QUALCOMM_URL} target="_blank" rel="noopener"><h3>Quoted by name on the power efficiency of on device LLM inference</h3><p>On Device AI Builders Hackathon by Qualcomm, LM Studio, and Microsoft, at NYU Tandon. <b>Read on Qualcomm</b></p><Icon name="arrow-up-right" /></a></li>
+      </ul>
     </section>
   </main>
 
-  <footer>
+  <footer class="close" data-tone="ink">
+    <h2>Hiring for inference, reliability, or evals work?</h2>
+    <div class="close-act">
+      <p>Tell me about the team and the problem you want to solve.</p>
+      <a class="act" href={LINKEDIN} target="_blank" rel="noopener"><Icon name="linkedin-logo" />Message me on LinkedIn</a>
+    </div>
     <FooterTrace />
-    <div class="shell foot">
-      <span class="caption-1 faint">© 2026 Satyam Chatrola</span>
-      <div class="socials">
-        {socials.map((s) => (
-          <a class="icon-btn" href={s.url} aria-label={s.label} target="_blank" rel="noopener"><Icon name={s.icon} /></a>
-        ))}
-      </div>
+    <div class="foot">
+      <span>© 2026 Satyam Chatrola</span>
+      <div class="foot-links">{socials.map((l) => <a class="plain" href={l.url} target="_blank" rel="noopener">{l.label}</a>)}</div>
     </div>
   </footer>
 
   <script>
     const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     const reduced = reducedQuery.matches;
+
+    // Smooth mouse wheel. Phones have no wheel, so they don't download it.
+    if (!reduced && window.matchMedia('(any-pointer: fine)').matches) {
+      import('../lib/smooth-scroll').then(({ smoothScroll }) => smoothScroll());
+    }
 
     // Mobile menu: links stagger 60ms each, total capped at 400ms.
     const menuBtn = document.querySelector<HTMLButtonElement>('.menu-btn')!;
@@ -377,36 +330,14 @@ const navLinks = [
       window.addEventListener('resize', schedule);
     }
 
-    // Ticker tape: advance one token at a time on the base curve; idle while off screen.
-    const track = document.getElementById('tape')!;
-    if (!reduced) {
-      let visible = true;
-      let busy = false;
-      new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(track);
-      const mark = () => {
-        track.querySelector('.tok.hot')?.classList.remove('hot');
-        const edge = track.parentElement!.getBoundingClientRect().right;
-        const shown = [...track.children].filter((t) => t.getBoundingClientRect().right <= edge);
-        shown.at(-1)?.classList.add('hot');
-      };
-      const step = () => {
-        const first = track.firstElementChild;
-        // reducedQuery is read live, so turning on reduced motion after load stops the tape.
-        if (reducedQuery.matches || !visible || document.hidden || busy || !(first instanceof HTMLElement)) return;
-        busy = true;
-        const shift = first.getBoundingClientRect().width + 8;
-        track.style.transition = 'transform 500ms cubic-bezier(0.22, 1, 0.36, 1)';
-        track.style.transform = `translateX(${-shift}px)`;
-        track.addEventListener('transitionend', () => {
-          track.style.transition = 'none';
-          track.append(first);
-          track.style.transform = 'none';
-          busy = false;
-          mark();
-        }, { once: true });
-      };
-      mark();
-      setInterval(step, 900);
-    }
+    // The nav takes the tone of the sheet behind it. Sheets can lie on top of each other; the last one is in front.
+    const nav = document.querySelector<HTMLElement>('.nav')!;
+    const sheets = [...document.querySelectorAll<HTMLElement>('[data-tone]')];
+    const over = new Set<HTMLElement>();
+    const tone = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) over.add(e.target as HTMLElement); else over.delete(e.target as HTMLElement); });
+      nav.dataset.on = sheets.findLast((s) => over.has(s))?.dataset.tone ?? '';
+    }, { rootMargin: '-30px 0px -93% 0px' });
+    sheets.forEach((el) => tone.observe(el));
   </script>
 </Base>
