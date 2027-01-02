@@ -52,7 +52,7 @@ import { still } from '../../figures/still';
   // In the opening each line is engraved in turn, from the back of the card to the front.
   if (root.classList.contains('intro')) {
     const paths = [...svg.querySelectorAll<SVGPathElement>('.iso path')];
-    const scale = svg.getScreenCTM()!.a; // strokes keep their width at every size, so their dashes are in screen pixels
+    const scale = (svg.getScreenCTM()?.a ?? 1); // strokes keep their width at every size, so their dashes are in screen pixels
     const lengths = paths.map((path) => Math.ceil(path.getTotalLength() * scale) + 2);
     paths.forEach((path, i) => { path.style.setProperty('--at', String(i / paths.length)); path.style.setProperty('--len', String(lengths[i])); });
   }

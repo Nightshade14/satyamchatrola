@@ -5,6 +5,7 @@ import Figure from '../components/art/Figure.astro';
 import Machine from '../components/art/Machine.astro';
 import Requests from '../components/art/Requests.astro';
 import '../styles/studio.css';
+import '../styles/motion.css';
 import CareCompanionDiagram from '../components/art/CareCompanionDiagram.astro';
 import FooterTrace from '../components/art/FooterTrace.astro';
 
@@ -124,6 +125,7 @@ const navLinks = [
   title="Satyam Chatrola, AI Systems Engineer for LLM inference, reliability, and evals"
   description="AI Systems Engineer at Mursion, specializing in LLM inference, reliability, and evals: low tail latency serving, systems that stay up under load, and measured model quality."
 >
+  <canvas class="world" aria-hidden="true"></canvas>
   <nav class="nav" data-on="ink" aria-label="Primary">
     <a class="brand title-4" href="#top"><svg aria-hidden="true"><use href="#star" /></svg>Satyam Chatrola</a>
     <div class="nav-links caption-1">
@@ -157,7 +159,7 @@ const navLinks = [
 
     <section class="proof" aria-label="Results">
       {proof.map((r) => (
-        <div class="fact">
+        <div class="fact"><div class="scene"><div class="face">
           <p class="num">{r.value}</p>
           <p class="lbl">{r.label}</p>
           {r.bars && (
@@ -165,7 +167,7 @@ const navLinks = [
               {r.bars.map((b) => <div class={`bar ${b.now ? 'now' : ''}`} style={`--w:${b.size}%`}><i></i><em>{b.name}</em></div>)}
             </div>
           )}
-        </div>
+        </div></div></div>
       ))}
     </section>
 
@@ -236,7 +238,7 @@ const navLinks = [
       <h2 class="big">I explain how the stack works</h2>
       <article class="paper-lead" data-tone="ink">
         <h3>Benchmarking <span>Fine-Tuned</span> Transformers, LLMs and LSTM Networks for Automated Essay Scoring</h3>
-        <p class="num" aria-hidden="true">5.7%</p>
+        <p class="num" data-drift="38" aria-hidden="true">5.7%</p>
         <div class="paper-copy">
           <p>Peer reviewed. How transformer fine-tuning, LLMs, and recurrent baselines trade accuracy against scoring cost. The fine-tuned approach beat prior benchmarks by 5.7%.</p>
           <a class="plain" href={PAPER_URL} target="_blank" rel="noopener">Read on ResearchGate</a>
@@ -269,6 +271,13 @@ const navLinks = [
     // Smooth mouse wheel. Phones have no wheel, so they don't download it.
     if (!reduced && window.matchMedia('(any-pointer: fine)').matches) {
       import('../lib/smooth-scroll').then(({ smoothScroll }) => smoothScroll());
+    }
+
+    const root = document.documentElement;
+    if (root.classList.contains('fx')) import('../lib/motion').then(({ startMotion }) => startMotion());
+    if (root.classList.contains('gl')) {
+      // If the 3D card cannot start, the line drawing takes its place.
+      import('../world').then(({ startWorld }) => startWorld(document.querySelector<HTMLCanvasElement>('.world')!)).catch((e) => { console.error(e); root.classList.remove('gl'); });
     }
 
     // Mobile menu: links stagger 60ms each, total capped at 400ms.

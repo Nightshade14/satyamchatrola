@@ -39,6 +39,10 @@ const ogImage = new URL(`${base}/images/satyam-link-preview.jpg`, site).href;
     <!-- The opening plays once per visit, never with reduced motion, and never for a link to a section. Without scripts the page is simply there. -->
     <script is:inline>
       try {
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.documentElement.classList.add('fx');
+          if (!(navigator.connection && navigator.connection.saveData) && document.createElement('canvas').getContext('webgl2')) document.documentElement.classList.add('gl');
+        }
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !location.hash && scrollY < 10 && !sessionStorage.getItem('opened')) {
           document.documentElement.classList.add('intro');
           setTimeout(function () { document.documentElement.classList.remove('intro', 'open'); }, 5000);
