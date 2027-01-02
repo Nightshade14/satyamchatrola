@@ -49,6 +49,7 @@
   .gl .machine { display: block; }
   .gl .m-open { min-height: 100svh; justify-content: flex-end; padding-block: calc(var(--bar) + 170px) 32px; } .gl .m-step { min-height: 108svh; justify-content: center; padding-top: 30svh; } .gl .m-step:first-child { margin-top: 10svh; } .gl .m-end { height: 200svh; }
   .gl .tag { font-size: 13px; } .fx .dot-key { right: auto; left: calc(var(--pad) - 10px); bottom: 1svh; } .fx .face .num { font-size: 27vw; } .fx .fact { height: 190svh; } .fx .face .lbl { font-size: 36px; }
+  .fx .fact:nth-child(2) .face .num { margin-bottom: 12svh; } /* clear of the 355 MB square in the corner */
   .gl footer.close { min-height: 130svh; }
 }
 @media (max-aspect-ratio: 1/1) and (max-height: 600px) {

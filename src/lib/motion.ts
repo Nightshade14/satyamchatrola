@@ -97,7 +97,8 @@ function depth() {
   } });
 
   // Things nearer to the reader move more than the page, things further away move less.
-  document.querySelectorAll<HTMLElement>('[data-drift]').forEach((el) => {
+  // On phones the words are stacked with small gaps, so a moving figure would cover them.
+  if (!matchMedia('(max-width: 760px)').matches) document.querySelectorAll<HTMLElement>('[data-drift]').forEach((el) => {
     const amount = Number(el.dataset.drift), frame = el.parentElement!;
     scenes.push({ el: frame, read: passing, paint: (p) => { el.style.translate = `0 ${(0.5 - p) * amount}vh`; } });
   });

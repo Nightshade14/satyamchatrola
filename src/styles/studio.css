@@ -120,7 +120,7 @@ main > .creed { max-width: none; padding-inline: 0; position: relative; overflow
 .lead { display: block; background: var(--blue); color: var(--paper); margin-inline: calc(var(--pad) * -1); padding: clamp(28px, 5vw, 88px) var(--pad); }
 .care { display: grid; grid-template-columns: 204fr 196fr; } .lead .vignette svg { display: block; width: 100%; height: auto; } .lead .vignette text { font-family: var(--mono); } .lead .vignette text[opacity] { opacity: 0.8; } .lead .vignette { --paper: var(--blue); --paper-hi: var(--blue); color: var(--on-ink); } .lead .vignette :is(rect, path, circle)[fill^="#F"], .lead .vignette :is(rect, path, circle)[fill^="var(--paper"] { fill: var(--blue); }
 .lead .vignette :is(rect, path, line, polyline, circle) { vector-effect: non-scaling-stroke; stroke-width: 1.4px; } .lead .vignette [stroke-dasharray] { stroke-dasharray: 7 5; }
-@media (min-width: 761px) { .lead .vignette text { font-size: 5.6px; } }
+@media (min-width: 1000px) { .lead .vignette text { font-size: 5.6px; } }
 .lead-copy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4vw; align-items: end; margin-top: clamp(24px, 4vw, 64px); } .lead h3 { font-size: var(--head-3); line-height: 0.95; white-space: nowrap; } .lead p { max-width: 34em; color: var(--on-ink); }
 .index { list-style: none; padding: 0; margin: 0 calc(var(--pad) * -1) 40px; }
 .index a { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) 32px; gap: 3vw; align-items: center; padding: clamp(20px, 2.1vw, 36px) var(--pad); border-bottom: 1px solid var(--line-strong); transition: color 260ms var(--ease); }
