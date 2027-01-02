@@ -81,7 +81,7 @@ const featured: Project = {
   name: 'care-companion',
   url: 'https://github.com/care-ai-mlops/care-companion',
  
-  desc: 'A production-grade CNN inference service with p90 at 250 ms, on FastAPI and NVIDIA Triton. It runs GPU (TensorRT) and CPU (OpenVINO) backends, with Prometheus and Grafana to catch data drift and model decay in real time.',
+  desc: 'A CNN inference service with p90 at 250 ms, on FastAPI and NVIDIA Triton. It runs GPU (TensorRT) and CPU (OpenVINO) backends, with Prometheus and Grafana to catch data drift and model decay in real time.',
 };
 
 const projects: Project[] = [
@@ -115,8 +115,8 @@ const socials: { label: string; url: string }[] = [
 ];
 
 const navLinks = [
-  { label: 'Work', href: '#work' },
   { label: 'Experience', href: '#experience' },
+  { label: 'Work', href: '#work' },
   { label: 'Writing', href: '#writing' },
 ];
 ---
@@ -302,14 +302,14 @@ const navLinks = [
     // The menu exists only below 760px (global.css); close it when the viewport grows past that.
     window.matchMedia('(max-width: 760px)').addEventListener('change', (e) => { if (!e.matches) setMenu(false); });
 
-    // Mark the section in view as current in the nav. Every block of main is watched,
+    // Mark the section in view as current in the nav. Every block of main and the footer are watched,
     // so the mark clears in the hero and in blocks that have no nav link.
     const navLinks = [...document.querySelectorAll<HTMLAnchorElement>('.nav-links a[href^="#"]')];
     const sectionObserver = new IntersectionObserver((entries) => entries.forEach((e) => {
       if (!e.isIntersecting) return;
       navLinks.forEach((a) => a.setAttribute('aria-current', String(a.hash === `#${e.target.id}`)));
     }), { rootMargin: '-45% 0px -50% 0px' });
-    document.querySelectorAll('main > *').forEach((block) => sectionObserver.observe(block));
+    document.querySelectorAll('main > *, footer').forEach((block) => sectionObserver.observe(block));
 
     // Tagline: words go from muted ink to full ink one at a time (rAF throttled scroll).
     const tagline = document.getElementById('tagline')!;
